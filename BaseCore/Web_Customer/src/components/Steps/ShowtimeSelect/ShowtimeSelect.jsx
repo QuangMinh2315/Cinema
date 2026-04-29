@@ -1,0 +1,165 @@
+import { useState, useEffect, useMemo } from 'react';
+import { showtimeApi } from '../../../services/api';
+import { useBooking } from '../../../context/BookingContext';
+import './ShowtimeSelect.css';
+
+export default function ShowtimeSelect() {
+  const { cinema, movie, selectShowDate, selectShowtime, showDate } = useBooking();
+  const [showtimes, setShowtimes] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!cinema || !movie) return;
+    showtimeApi
+      .getAll({ movieId: movie.id, cinemaId: cinema.id })
+      .then(data => setShowtimes(data))
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, [cinema, movie]);
+
+  // Group showtimes by date
+  const dateGroups = useMemo(() => {
+    const groups = {};
+    showtimes.forEach(item => {
+      const dateStr = item.showtime.showDate?.split('T')[0];
+      if (!groups[dateStr]) groups[dateStr] = [];
+      groups[dateStr].push(item);
+    });
+    return groups;
+  }, [showtimes]);
+
+  const dates = Object.keys(dateGroups).sort();
+
+  // Generate date tabs for the next 7 days
+  const dateTabs = useMemo(() => {
+    const tabs = [];
+    const now = new Date();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now);
+      d.setDate(now.getDate() + i);
+      const dateStr = d.toISOString().split('T')[0];
+      const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+      tabs.push({
+        dateStr,
+        dayName: i === 0 ? 'Hôm nay' : dayNames[d.getDay()],
+        dayNum: d.getDate(),
+        monthNum: d.getMonth() + 1,
+        hasShowtimes: !!dateGroups[dateStr],
+      });
+    }
+    return tabs;
+  }, [dateGroups]);
+
+  useEffect(() => {
+    if (!showDate && dates.length > 0) {
+      selectShowDate(dates[0]);
+    }
+  }, [dates, showDate, selectShowDate]);
+
+  const currentShowtimes = showDate ? (dateGroups[showDate] || []) : [];
+
+  // Group by hall
+  const hallGroups = useMemo(() => {
+    const groups = {};
+    currentShowtimes.forEach(item => {
+      const hallId = item.hall.id;
+      if (!groups[hallId]) groups[hallId] = { hall: item.hall, cinema: item.cinema, showtimes: [] };
+      groups[hallId].showtimes.push(item.showtime);
+    });
+    return Object.values(groups);
+  }, [currentShowtimes]);
+
+  const formatTime = (t) => {
+    if (!t) return '';
+    const parts = t.split(':');
+    return `${parts[0]}:${parts[1]}`;
+  };
+
+  const formatPrice = (p) => {
+    return new Intl.NumberFormat('vi-VN').format(p) + 'đ';
+  };
+
+  if (loading) {
+    return (
+      <div className="showtime-select" id="showtime-select-step">
+        <h2 className="section-title">Chọn suất chiếu</h2>
+        <div className="showtime-select__loading">
+          {[1, 2, 3, 4, 5, 6, 7].map(i => (
+            <div key={i} className="skeleton" style={{ width: 70, height: 70, borderRadius: 12 }} />
+          ))}
+        </div>
+        <div className="skeleton" style={{ height: 120, marginTop: 24, borderRadius: 16 }} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="showtime-select" id="showtime-select-step">
+      <div className="showtime-select__header">
+        <h2 className="section-title">Chọn suất chiếu</h2>
+        <div className="showtime-select__info">
+          <div className="showtime-select__movie-badge">
+            {movie?.posterUrl && <img src={movie.posterUrl} alt="" className="showtime-select__movie-thumb" />}
+            <div>
+              <strong>{movie?.title}</strong>
+              <span>{movie?.durationMin} phút • {cinema?.name}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="showtime-select__dates">
+        {dateTabs.map(tab => (
+          <button
+            key={tab.dateStr}
+            className={`showtime-date-tab ${showDate === tab.dateStr ? 'showtime-date-tab--active' : ''} ${!tab.hasShowtimes ? 'showtime-date-tab--disabled' : ''}`}
+            onClick={() => tab.hasShowtimes && selectShowDate(tab.dateStr)}
+            disabled={!tab.hasShowtimes}
+            id={`date-${tab.dateStr}`}
+          >
+            <span className="showtime-date-tab__day">{tab.dayName}</span>
+            <span className="showtime-date-tab__num">{tab.dayNum}</span>
+            <span className="showtime-date-tab__month">Th{tab.monthNum}</span>
+          </button>
+        ))}
+      </div>
+
+      {hallGroups.length === 0 ? (
+        <div className="showtime-select__empty">
+          <span>📅</span>
+          <p>Không có suất chiếu trong ngày này</p>
+        </div>
+      ) : (
+        <div className="showtime-select__halls">
+          {hallGroups.map(group => (
+            <div key={group.hall.id} className="showtime-hall">
+              <div className="showtime-hall__header">
+                <h3 className="showtime-hall__name">{group.hall.name}</h3>
+                <span className="showtime-hall__format">
+                  {group.hall.screenFormatId === 1 ? '2D' : group.hall.screenFormatId === 2 ? '3D' : group.hall.screenFormatId === 3 ? 'IMAX' : '4DX'}
+                </span>
+              </div>
+              <div className="showtime-hall__times">
+                {group.showtimes
+                  .sort((a, b) => a.startTime.localeCompare(b.startTime))
+                  .map(st => (
+                    <button
+                      key={st.id}
+                      className={`showtime-time-btn ${st.status !== 'scheduled' ? 'showtime-time-btn--disabled' : ''}`}
+                      onClick={() => st.status === 'scheduled' && selectShowtime(st, group.hall)}
+                      disabled={st.status !== 'scheduled'}
+                      id={`showtime-${st.id}`}
+                    >
+                      <span className="showtime-time-btn__time">{formatTime(st.startTime)}</span>
+                      <span className="showtime-time-btn__price">{formatPrice(st.basePrice)}</span>
+                      {st.isPremiere && <span className="showtime-time-btn__premiere">Premiere</span>}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

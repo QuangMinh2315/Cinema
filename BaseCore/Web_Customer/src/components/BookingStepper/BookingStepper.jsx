@@ -1,0 +1,54 @@
+import { useBooking } from '../../context/BookingContext';
+import './BookingStepper.css';
+
+const steps = [
+  { num: 1, label: 'Chọn rạp', icon: '🏛️' },
+  { num: 2, label: 'Chọn phim', icon: '🎬' },
+  { num: 3, label: 'Suất chiếu', icon: '🕐' },
+  { num: 4, label: 'Chọn ghế', icon: '💺' },
+  { num: 5, label: 'Đồ ăn', icon: '🍿' },
+  { num: 6, label: 'Thanh toán', icon: '💳' },
+];
+
+export default function BookingStepper() {
+  const { step, setStep, cinema, movie, showtime } = useBooking();
+
+  const canGoTo = (targetStep) => {
+    if (targetStep > step) return false;
+    if (targetStep === 2 && !cinema) return false;
+    if (targetStep === 3 && !movie) return false;
+    if (targetStep >= 4 && !showtime) return false;
+    return true;
+  };
+
+  return (
+    <div className="stepper" id="booking-stepper">
+      <div className="stepper__track">
+        {steps.map((s, i) => (
+          <div key={s.num} className="stepper__item-wrapper">
+            <button
+              className={`stepper__item ${step === s.num ? 'stepper__item--active' : ''} ${step > s.num ? 'stepper__item--done' : ''}`}
+              onClick={() => canGoTo(s.num) && setStep(s.num)}
+              disabled={!canGoTo(s.num)}
+              id={`step-${s.num}`}
+            >
+              <div className="stepper__circle">
+                {step > s.num ? (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                ) : (
+                  <span className="stepper__icon">{s.icon}</span>
+                )}
+              </div>
+              <span className="stepper__label">{s.label}</span>
+            </button>
+            {i < steps.length - 1 && (
+              <div className={`stepper__line ${step > s.num ? 'stepper__line--done' : ''}`} />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

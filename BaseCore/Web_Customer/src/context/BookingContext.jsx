@@ -1,0 +1,153 @@
+import { createContext, useContext, useReducer, useCallback } from 'react';
+
+const BookingContext = createContext(null);
+
+const initialState = {
+  step: 1, // 1: Cinema, 2: Movie, 3: Showtime, 4: Seats, 5: Food, 6: Invoice
+  cinema: null,
+  movie: null,
+  showDate: null,
+  showtime: null,
+  hall: null,
+  selectedSeats: [],
+  selectedProducts: [], // { product, quantity }
+  voucherCode: '',
+  voucher: null,
+  subtotalTickets: 0,
+  subtotalProducts: 0,
+  discountAmount: 0,
+  totalAmount: 0,
+  order: null,
+};
+
+function bookingReducer(state, action) {
+  switch (action.type) {
+    case 'SET_STEP':
+      return { ...state, step: action.payload };
+    case 'SELECT_CINEMA':
+      return {
+        ...state,
+        cinema: action.payload,
+        step: 2,
+        movie: null,
+        showDate: null,
+        showtime: null,
+        hall: null,
+        selectedSeats: [],
+        selectedProducts: [],
+        voucher: null,
+        voucherCode: '',
+      };
+    case 'SELECT_MOVIE':
+      return {
+        ...state,
+        movie: action.payload,
+        step: 3,
+        showDate: null,
+        showtime: null,
+        hall: null,
+        selectedSeats: [],
+      };
+    case 'SELECT_SHOWDATE':
+      return { ...state, showDate: action.payload, showtime: null, hall: null, selectedSeats: [] };
+    case 'SELECT_SHOWTIME':
+      return {
+        ...state,
+        showtime: action.payload.showtime,
+        hall: action.payload.hall,
+        step: 4,
+        selectedSeats: [],
+      };
+    case 'TOGGLE_SEAT': {
+      const seat = action.payload;
+      const exists = state.selectedSeats.find(s => s.id === seat.id);
+      const selectedSeats = exists
+        ? state.selectedSeats.filter(s => s.id !== seat.id)
+        : [...state.selectedSeats, seat];
+      const subtotalTickets = selectedSeats.reduce((sum, s) => sum + (s.finalPrice || 0), 0);
+      return { ...state, selectedSeats, subtotalTickets };
+    }
+    case 'CONFIRM_SEATS':
+      return { ...state, step: 5 };
+    case 'SET_PRODUCT_QTY': {
+      const { product, quantity } = action.payload;
+      let selectedProducts;
+      if (quantity <= 0) {
+        selectedProducts = state.selectedProducts.filter(p => p.product.id !== product.id);
+      } else {
+        const exists = state.selectedProducts.find(p => p.product.id === product.id);
+        if (exists) {
+          selectedProducts = state.selectedProducts.map(p =>
+            p.product.id === product.id ? { ...p, quantity } : p
+          );
+        } else {
+          selectedProducts = [...state.selectedProducts, { product, quantity }];
+        }
+      }
+      const subtotalProducts = selectedProducts.reduce(
+        (sum, p) => sum + p.product.price * p.quantity,
+        0
+      );
+      return { ...state, selectedProducts, subtotalProducts };
+    }
+    case 'SET_VOUCHER':
+      return { ...state, voucher: action.payload.voucher, voucherCode: action.payload.code, discountAmount: action.payload.discount };
+    case 'CLEAR_VOUCHER':
+      return { ...state, voucher: null, voucherCode: '', discountAmount: 0 };
+    case 'CONFIRM_FOOD':
+      return { ...state, step: 6, totalAmount: state.subtotalTickets + state.subtotalProducts - state.discountAmount };
+    case 'SET_ORDER':
+      return { ...state, order: action.payload };
+    case 'RESET':
+      return { ...initialState };
+    default:
+      return state;
+  }
+}
+
+export function BookingProvider({ children }) {
+  const [state, dispatch] = useReducer(bookingReducer, initialState);
+
+  const selectCinema = useCallback((cinema) => dispatch({ type: 'SELECT_CINEMA', payload: cinema }), []);
+  const selectMovie = useCallback((movie) => dispatch({ type: 'SELECT_MOVIE', payload: movie }), []);
+  const selectShowDate = useCallback((date) => dispatch({ type: 'SELECT_SHOWDATE', payload: date }), []);
+  const selectShowtime = useCallback((showtime, hall) => dispatch({ type: 'SELECT_SHOWTIME', payload: { showtime, hall } }), []);
+  const toggleSeat = useCallback((seat) => dispatch({ type: 'TOGGLE_SEAT', payload: seat }), []);
+  const confirmSeats = useCallback(() => dispatch({ type: 'CONFIRM_SEATS' }), []);
+  const setProductQty = useCallback((product, quantity) => dispatch({ type: 'SET_PRODUCT_QTY', payload: { product, quantity } }), []);
+  const setVoucher = useCallback((voucher, code, discount) => dispatch({ type: 'SET_VOUCHER', payload: { voucher, code, discount } }), []);
+  const clearVoucher = useCallback(() => dispatch({ type: 'CLEAR_VOUCHER' }), []);
+  const confirmFood = useCallback(() => dispatch({ type: 'CONFIRM_FOOD' }), []);
+  const setOrder = useCallback((order) => dispatch({ type: 'SET_ORDER', payload: order }), []);
+  const setStep = useCallback((step) => dispatch({ type: 'SET_STEP', payload: step }), []);
+  const reset = useCallback(() => dispatch({ type: 'RESET' }), []);
+
+  return (
+    <BookingContext.Provider
+      value={{
+        ...state,
+        selectCinema,
+        selectMovie,
+        selectShowDate,
+        selectShowtime,
+        toggleSeat,
+        confirmSeats,
+        setProductQty,
+        setVoucher,
+        clearVoucher,
+        confirmFood,
+        setOrder,
+        setStep,
+        reset,
+      }}
+    >
+      {children}
+    </BookingContext.Provider>
+  );
+}
+
+export function useBooking() {
+  const ctx = useContext(BookingContext);
+  if (!ctx) throw new Error('useBooking must be used within BookingProvider');
+  return ctx;
+}

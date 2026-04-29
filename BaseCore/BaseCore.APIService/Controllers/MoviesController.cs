@@ -1,0 +1,157 @@
+using BaseCore.Entities;
+using BaseCore.Repository;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace BaseCore.APIService.Controllers
+{
+    [Route("api/movies")]
+    [ApiController]
+    public class MoviesController : ControllerBase
+    {
+        private readonly MySqlDbContext _context;
+
+        public MoviesController(MySqlDbContext context)
+        {
+            _context = context;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll([FromQuery] string? keyword, [FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 12)
+        {
+            var query = _context.CinemaMovies.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                query = query.Where(x => x.Title.Contains(keyword) || (x.TitleEn != null && x.TitleEn.Contains(keyword)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                query = query.Where(x => x.Status == status);
+            }
+
+            var totalCount = await query.CountAsync();
+            var items = await query
+                .OrderByDescending(x => x.ReleaseDate)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return Ok(new { items, totalCount, page, pageSize, totalPages = (int)Math.Ceiling((double)totalCount / pageSize) });
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var movie = await _context.CinemaMovies.AsNoTracking().FirstOrDefaultAsync(x => x.MovieId == id);
+            if (movie == null)
+            {
+                return NotFound(new { message = "Movie not found" });
+            }
+
+            var genreIds = await _context.CinemaMovieGenres.Where(x => x.MovieId == id).Select(x => x.GenreId).ToListAsync();
+            return Ok(new { movie, genreIds });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] MovieDto dto)
+        {
+            var movie = new CinemaMovie
+            {
+                Title = dto.Title,
+                TitleEn = dto.TitleEn,
+                CountryId = dto.CountryId,
+                DurationMins = dto.DurationMins,
+                ReleaseDate = dto.ReleaseDate,
+                EndDate = dto.EndDate,
+                AgeRating = dto.AgeRating ?? "P",
+                Status = dto.Status ?? "coming_soon",
+                Synopsis = dto.Synopsis,
+                Director = dto.Director,
+                CastMembers = dto.CastMembers,
+                Language = dto.Language,
+                Subtitle = dto.Subtitle,
+                PosterUrl = dto.PosterUrl,
+                BannerUrl = dto.BannerUrl,
+                TrailerUrl = dto.TrailerUrl,
+                ImdbRating = dto.ImdbRating,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+
+            _context.CinemaMovies.Add(movie);
+            await _context.SaveChangesAsync();
+            await ReplaceGenres(movie.MovieId, dto.GenreIds);
+
+            return CreatedAtAction(nameof(GetById), new { id = movie.MovieId }, movie);
+        }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(int id, [FromBody] MovieDto dto)
+        {
+            var movie = await _context.CinemaMovies.FindAsync(id);
+            if (movie == null)
+            {
+                return NotFound(new { message = "Movie not found" });
+            }
+
+            movie.Title = dto.Title;
+            movie.TitleEn = dto.TitleEn;
+            movie.CountryId = dto.CountryId;
+            movie.DurationMins = dto.DurationMins;
+            movie.ReleaseDate = dto.ReleaseDate;
+            movie.EndDate = dto.EndDate;
+            movie.AgeRating = dto.AgeRating ?? movie.AgeRating;
+            movie.Status = dto.Status ?? movie.Status;
+            movie.Synopsis = dto.Synopsis;
+            movie.Director = dto.Director;
+            movie.CastMembers = dto.CastMembers;
+            movie.Language = dto.Language;
+            movie.Subtitle = dto.Subtitle;
+            movie.PosterUrl = dto.PosterUrl;
+            movie.BannerUrl = dto.BannerUrl;
+            movie.TrailerUrl = dto.TrailerUrl;
+            movie.ImdbRating = dto.ImdbRating;
+            movie.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            await ReplaceGenres(movie.MovieId, dto.GenreIds);
+
+            return Ok(movie);
+        }
+
+        private async Task ReplaceGenres(int movieId, IEnumerable<int>? genreIds)
+        {
+            _context.CinemaMovieGenres.RemoveRange(_context.CinemaMovieGenres.Where(x => x.MovieId == movieId));
+            if (genreIds != null)
+            {
+                _context.CinemaMovieGenres.AddRange(genreIds.Distinct().Select(genreId => new CinemaMovieGenre { MovieId = movieId, GenreId = genreId }));
+            }
+
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    public class MovieDto
+    {
+        public string Title { get; set; } = "";
+        public string? TitleEn { get; set; }
+        public int? CountryId { get; set; }
+        public short DurationMins { get; set; }
+        public DateTime? ReleaseDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public string? AgeRating { get; set; }
+        public string? Status { get; set; }
+        public string? Synopsis { get; set; }
+        public string? Director { get; set; }
+        public string? CastMembers { get; set; }
+        public string? Language { get; set; }
+        public string? Subtitle { get; set; }
+        public string? PosterUrl { get; set; }
+        public string? BannerUrl { get; set; }
+        public string? TrailerUrl { get; set; }
+        public decimal? ImdbRating { get; set; }
+        public List<int>? GenreIds { get; set; }
+    }
+}
