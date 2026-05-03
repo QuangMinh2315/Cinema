@@ -17,14 +17,21 @@ namespace BaseCore.APIService.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] int? movieId, [FromQuery] int? cinemaId, [FromQuery] DateTime? date)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] int? movieId, 
+            [FromQuery] int? cinemaId, 
+            [FromQuery] DateTime? date,
+            [FromQuery] int? seatTypeId,
+            [FromQuery] int? dayTypeId,
+            [FromQuery] int? hallTypeId)
         {
             var query =
                 from showtime in _context.CinemaShowtimes.AsNoTracking()
                 join hall in _context.CinemaHalls.AsNoTracking() on showtime.HallId equals hall.HallId
                 join cinema in _context.Cinemas.AsNoTracking() on hall.CinemaId equals cinema.CinemaId
                 join movie in _context.CinemaMovies.AsNoTracking() on showtime.MovieId equals movie.MovieId
-                select new { showtime, hall, cinema, movie };
+                join hallType in _context.CinemaHallTypes.AsNoTracking() on hall.HallTypeId equals hallType.HallTypeId
+                select new { showtime, hall, cinema, movie, hallType };
 
             if (movieId.HasValue)
             {
@@ -43,7 +50,95 @@ namespace BaseCore.APIService.Controllers
                 query = query.Where(x => x.showtime.StartTime >= day && x.showtime.StartTime < nextDay);
             }
 
-            return Ok(await query.OrderBy(x => x.showtime.StartTime).ToListAsync());
+            if (hallTypeId.HasValue)
+            {
+                query = query.Where(x => x.hall.HallTypeId == (byte)hallTypeId.Value);
+            }
+
+            if (dayTypeId.HasValue)
+            {
+                // 1: Weekday (Mon-Fri), 2: Weekend (Sat-Sun), 3: Holiday (not implemented yet)
+                if (dayTypeId.Value == 1)
+                {
+                    query = query.Where(x => x.showtime.StartTime.DayOfWeek != DayOfWeek.Saturday && x.showtime.StartTime.DayOfWeek != DayOfWeek.Sunday);
+                }
+                else if (dayTypeId.Value == 2)
+                {
+                    query = query.Where(x => x.showtime.StartTime.DayOfWeek == DayOfWeek.Saturday || x.showtime.StartTime.DayOfWeek == DayOfWeek.Sunday);
+                }
+            }
+
+            if (seatTypeId.HasValue)
+            {
+                // Filter showtimes where the hall has at least one seat of the specified type
+                query = query.Where(x => _context.CinemaSeats.Any(s => s.HallId == x.hall.HallId && s.SeatTypeId == (byte)seatTypeId.Value));
+            }
+
+            var results = await query.OrderBy(x => x.showtime.StartTime).ToListAsync();
+
+            // Pre-fetch prices to avoid N+1 queries
+            var cinemaIds = results.Select(x => x.cinema.CinemaId).Distinct().ToList();
+            var hallTypeIds = results.Select(x => x.hall.HallTypeId).Distinct().ToList();
+            var prices = await _context.CinemaTicketPrices
+                .AsNoTracking()
+                .Where(p => cinemaIds.Contains(p.CinemaId) && hallTypeIds.Contains(p.HallTypeId) && p.SeatTypeId == 1)
+                .ToListAsync();
+
+            // Map to include calculated DayTypeId and normalized properties for the frontend
+            var response = results.Select(x =>
+            {
+                var dId = (x.showtime.StartTime.DayOfWeek == DayOfWeek.Saturday || x.showtime.StartTime.DayOfWeek == DayOfWeek.Sunday) ? 2 : 1;
+                var basePrice = prices.FirstOrDefault(p => p.CinemaId == x.cinema.CinemaId
+                                                 && p.HallTypeId == x.hall.HallTypeId
+                                                 && p.DayTypeId == (byte)dId)?.BasePrice ?? 0;
+
+                return new
+                {
+                    showtime = new
+                    {
+                        id = x.showtime.ShowtimeId,
+                        showtimeId = x.showtime.ShowtimeId,
+                        movieId = x.showtime.MovieId,
+                        hallId = x.showtime.HallId,
+                        startTime = x.showtime.StartTime,
+                        endTime = x.showtime.EndTime,
+                        languageType = x.showtime.LanguageType,
+                        isSpecial = x.showtime.IsSpecial,
+                        status = x.showtime.Status,
+                        basePrice = basePrice
+                    },
+                    hall = new
+                    {
+                        id = x.hall.HallId,
+                        hallId = x.hall.HallId,
+                        cinemaId = x.hall.CinemaId,
+                        name = x.hall.HallName,
+                        hallTypeId = x.hall.HallTypeId,
+                        screenFormatId = (int)x.hall.HallTypeId // Mapping hall type to screen format
+                    },
+                    cinema = new
+                    {
+                        id = x.cinema.CinemaId,
+                        name = x.cinema.CinemaName,
+                        address = x.cinema.Address
+                    },
+                    movie = new
+                    {
+                        id = x.movie.MovieId,
+                        title = x.movie.Title,
+                        durationMin = x.movie.DurationMins,
+                        posterUrl = x.movie.PosterUrl
+                    },
+                    hallType = new
+                    {
+                        id = x.hallType.HallTypeId,
+                        name = x.hallType.TypeName
+                    },
+                    dayTypeId = dId
+                };
+            });
+
+            return Ok(response);
         }
 
         [HttpGet("{id:int}")]
@@ -55,6 +150,23 @@ namespace BaseCore.APIService.Controllers
                 return NotFound(new { message = "Showtime not found" });
             }
 
+            var hall = await _context.CinemaHalls.AsNoTracking().FirstOrDefaultAsync(x => x.HallId == showtime.HallId);
+            int cinemaIdToFetch = hall?.CinemaId ?? 0;
+            var cinema = await _context.Cinemas.AsNoTracking().FirstOrDefaultAsync(x => x.CinemaId == cinemaIdToFetch);
+
+            var dId = (showtime.StartTime.DayOfWeek == DayOfWeek.Saturday || showtime.StartTime.DayOfWeek == DayOfWeek.Sunday) ? 2 : 1;
+
+            // Get all prices for this cinema and hall type on this day type
+            int targetCinemaId = cinema?.CinemaId ?? 0;
+            byte targetHallTypeId = hall?.HallTypeId ?? 0;
+
+            var prices = await _context.CinemaTicketPrices
+                .AsNoTracking()
+                .Where(p => p.CinemaId == targetCinemaId && p.HallTypeId == targetHallTypeId && p.DayTypeId == (byte)dId)
+                .ToListAsync();
+
+            var basePrice = prices.FirstOrDefault(p => p.SeatTypeId == 1)?.BasePrice ?? 0;
+
             var bookedSeatIds = await _context.CinemaTickets
                 .Join(_context.CinemaBookings.Where(b => b.ShowtimeId == id && b.Status != "cancelled"), t => t.BookingId, b => b.BookingId, (t, b) => t.SeatId)
                 .ToListAsync();
@@ -62,18 +174,39 @@ namespace BaseCore.APIService.Controllers
                 .Where(x => x.ShowtimeId == id && x.ExpiresAt > DateTime.UtcNow)
                 .Select(x => x.SeatId)
                 .ToListAsync();
+
             var seats = await _context.CinemaSeats.AsNoTracking()
                 .Where(x => x.HallId == showtime.HallId)
                 .OrderBy(x => x.RowLabel)
                 .ThenBy(x => x.ColNumber)
-                .Select(x => new
-                {
-                    seat = x,
-                    status = bookedSeatIds.Contains(x.SeatId) ? "booked" : lockedSeatIds.Contains(x.SeatId) ? "locked" : "available"
-                })
                 .ToListAsync();
 
-            return Ok(new { showtime, seats });
+            var responseSeats = seats.Select(x => new
+            {
+                id = x.SeatId,
+                seatId = x.SeatId,
+                rowLabel = x.RowLabel,
+                colNumber = x.ColNumber,
+                seatCode = x.SeatCode,
+                seatTypeId = x.SeatTypeId,
+                status = bookedSeatIds.Contains(x.SeatId) ? "booked" : lockedSeatIds.Contains(x.SeatId) ? "locked" : "available",
+                finalPrice = prices.FirstOrDefault(p => p.SeatTypeId == x.SeatTypeId)?.BasePrice ?? basePrice
+            }).ToList();
+
+            return Ok(new
+            {
+                showtime = new
+                {
+                    id = showtime.ShowtimeId,
+                    showtimeId = showtime.ShowtimeId,
+                    movieId = showtime.MovieId,
+                    hallId = showtime.HallId,
+                    startTime = showtime.StartTime,
+                    endTime = showtime.EndTime,
+                    basePrice = basePrice
+                },
+                seats = responseSeats
+            });
         }
 
         [HttpPost]

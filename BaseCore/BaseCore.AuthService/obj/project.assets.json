@@ -4565,24 +4565,24 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\": {},
+    "C:\\Users\\pc\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj",
+      "projectUniqueName": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj",
       "projectName": "BaseCore.AuthService",
-      "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj",
-      "packagesPath": "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\",
-      "outputPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\obj\\",
+      "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj",
+      "packagesPath": "C:\\Users\\pc\\.nuget\\packages\\",
+      "outputPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "D:\\DE CUONG\\Movie_Ticket_Booking\\NuGet.Config",
-        "C:\\Users\\NGOC MAI_ PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\NuGet.Config",
+        "C:\\Users\\pc\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 19.2.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -4597,17 +4597,17 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
-              "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
+            "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
+              "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
             },
-            "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
-              "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj"
+            "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
+              "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj"
             },
-            "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj": {
-              "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj"
+            "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj": {
+              "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj"
             },
-            "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj": {
-              "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj"
+            "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj": {
+              "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj"
             }
           }
         }
@@ -4622,7 +4622,7 @@
         "auditLevel": "low",
         "auditMode": "direct"
       },
-      "SdkAnalysisLevel": "10.0.100"
+      "SdkAnalysisLevel": "10.0.200"
     },
     "frameworks": {
       "net8.0": {
@@ -4656,24 +4656,6 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
-        "downloadDependencies": [
-          {
-            "name": "Microsoft.AspNetCore.App.Ref",
-            "version": "[8.0.24, 8.0.24]"
-          },
-          {
-            "name": "Microsoft.NETCore.App.Host.win-x64",
-            "version": "[8.0.24, 8.0.24]"
-          },
-          {
-            "name": "Microsoft.NETCore.App.Ref",
-            "version": "[8.0.24, 8.0.24]"
-          },
-          {
-            "name": "Microsoft.WindowsDesktop.App.Ref",
-            "version": "[8.0.24, 8.0.24]"
-          }
-        ],
         "frameworkReferences": {
           "Microsoft.AspNetCore.App": {
             "privateAssets": "none"
@@ -4682,7 +4664,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

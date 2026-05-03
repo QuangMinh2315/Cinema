@@ -1,24 +1,24 @@
 {
   "format": 1,
   "restore": {
-    "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj": {}
+    "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj": {}
   },
   "projects": {
-    "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj": {
+    "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj",
+        "projectUniqueName": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj",
         "projectName": "BaseCore.AuthService",
-        "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj",
-        "packagesPath": "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\",
-        "outputPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\obj\\",
+        "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\BaseCore.AuthService.csproj",
+        "packagesPath": "C:\\Users\\pc\\.nuget\\packages\\",
+        "outputPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.AuthService\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "D:\\DE CUONG\\Movie_Ticket_Booking\\NuGet.Config",
-          "C:\\Users\\NGOC MAI_ PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\NuGet.Config",
+          "C:\\Users\\pc\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 19.2.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -33,17 +33,17 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj"
               }
             }
           }
@@ -58,7 +58,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -92,24 +92,6 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Host.win-x64",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.AspNetCore.App": {
               "privateAssets": "none"
@@ -118,25 +100,25 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
+    "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj",
+        "projectUniqueName": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj",
         "projectName": "BaseCore.Common",
-        "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj",
-        "packagesPath": "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\",
-        "outputPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\obj\\",
+        "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj",
+        "packagesPath": "C:\\Users\\pc\\.nuget\\packages\\",
+        "outputPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "D:\\DE CUONG\\Movie_Ticket_Booking\\NuGet.Config",
-          "C:\\Users\\NGOC MAI_ PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\NuGet.Config",
+          "C:\\Users\\pc\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 19.2.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -163,7 +145,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -205,44 +187,30 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj": {
+    "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj",
+        "projectUniqueName": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj",
         "projectName": "BaseCore.DTO",
-        "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj",
-        "packagesPath": "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\",
-        "outputPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\obj\\",
+        "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj",
+        "packagesPath": "C:\\Users\\pc\\.nuget\\packages\\",
+        "outputPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "D:\\DE CUONG\\Movie_Ticket_Booking\\NuGet.Config",
-          "C:\\Users\\NGOC MAI_ PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\NuGet.Config",
+          "C:\\Users\\pc\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 19.2.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -269,7 +237,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -285,44 +253,30 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
+    "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj",
+        "projectUniqueName": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj",
         "projectName": "BaseCore.Entities",
-        "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj",
-        "packagesPath": "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\",
-        "outputPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\obj\\",
+        "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj",
+        "packagesPath": "C:\\Users\\pc\\.nuget\\packages\\",
+        "outputPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "D:\\DE CUONG\\Movie_Ticket_Booking\\NuGet.Config",
-          "C:\\Users\\NGOC MAI_ PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\NuGet.Config",
+          "C:\\Users\\pc\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 19.2.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -337,11 +291,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj"
               }
             }
           }
@@ -356,7 +310,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -372,44 +326,30 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\BaseCore.Libs.csproj": {
+    "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\BaseCore.Libs.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\BaseCore.Libs.csproj",
+        "projectUniqueName": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\BaseCore.Libs.csproj",
         "projectName": "BaseCore.Libs",
-        "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\BaseCore.Libs.csproj",
-        "packagesPath": "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\",
-        "outputPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\obj\\",
+        "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\BaseCore.Libs.csproj",
+        "packagesPath": "C:\\Users\\pc\\.nuget\\packages\\",
+        "outputPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "D:\\DE CUONG\\Movie_Ticket_Booking\\NuGet.Config",
-          "C:\\Users\\NGOC MAI_ PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\NuGet.Config",
+          "C:\\Users\\pc\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 19.2.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -424,11 +364,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj"
               }
             }
           }
@@ -443,7 +383,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -473,44 +413,30 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj": {
+    "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj",
+        "projectUniqueName": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj",
         "projectName": "BaseCore.Repository",
-        "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj",
-        "packagesPath": "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\",
-        "outputPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\obj\\",
+        "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj",
+        "packagesPath": "C:\\Users\\pc\\.nuget\\packages\\",
+        "outputPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "D:\\DE CUONG\\Movie_Ticket_Booking\\NuGet.Config",
-          "C:\\Users\\NGOC MAI_ PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\NuGet.Config",
+          "C:\\Users\\pc\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 19.2.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -525,17 +451,17 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\BaseCore.Libs.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\BaseCore.Libs.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\BaseCore.Libs.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Libs\\BaseCore.Libs.csproj"
               }
             }
           }
@@ -550,7 +476,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -582,44 +508,30 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj": {
+    "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj",
+        "projectUniqueName": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj",
         "projectName": "BaseCore.Services",
-        "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj",
-        "packagesPath": "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\",
-        "outputPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\obj\\",
+        "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\BaseCore.Services.csproj",
+        "packagesPath": "C:\\Users\\pc\\.nuget\\packages\\",
+        "outputPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Services\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "D:\\DE CUONG\\Movie_Ticket_Booking\\NuGet.Config",
-          "C:\\Users\\NGOC MAI_ PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\NuGet.Config",
+          "C:\\Users\\pc\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 19.2.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -634,17 +546,17 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Common\\BaseCore.Common.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Entities\\BaseCore.Entities.csproj"
               },
-              "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj": {
-                "projectPath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj"
+              "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj": {
+                "projectPath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.Repository\\BaseCore.Repository.csproj"
               }
             }
           }
@@ -659,7 +571,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -685,26 +597,12 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Ref",
-              "version": "[8.0.24, 8.0.24]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

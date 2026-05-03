@@ -17,11 +17,12 @@ export default function ShowtimeSelect() {
       .finally(() => setLoading(false));
   }, [cinema, movie]);
 
-  // Group showtimes by date
   const dateGroups = useMemo(() => {
     const groups = {};
     showtimes.forEach(item => {
-      const dateStr = item.showtime.showDate?.split('T')[0];
+      // Backend trả về StartTime (ví dụ: 2026-05-01T10:00:00)
+      const dateStr = item.showtime.startTime?.split('T')[0];
+      if (!dateStr) return;
       if (!groups[dateStr]) groups[dateStr] = [];
       groups[dateStr].push(item);
     });
@@ -62,8 +63,15 @@ export default function ShowtimeSelect() {
   const hallGroups = useMemo(() => {
     const groups = {};
     currentShowtimes.forEach(item => {
-      const hallId = item.hall.id;
-      if (!groups[hallId]) groups[hallId] = { hall: item.hall, cinema: item.cinema, showtimes: [] };
+      const hallId = item.hall.hallId;
+      if (!groups[hallId]) {
+        groups[hallId] = {
+          hall: item.hall,
+          cinema: item.cinema,
+          showtimes: []
+        };
+      }
+      // Đẩy toàn bộ object showtime vào mảng
       groups[hallId].showtimes.push(item.showtime);
     });
     return Object.values(groups);
@@ -144,15 +152,19 @@ export default function ShowtimeSelect() {
                   .sort((a, b) => a.startTime.localeCompare(b.startTime))
                   .map(st => (
                     <button
-                      key={st.id}
-                      className={`showtime-time-btn ${st.status !== 'scheduled' ? 'showtime-time-btn--disabled' : ''}`}
-                      onClick={() => st.status === 'scheduled' && selectShowtime(st, group.hall)}
-                      disabled={st.status !== 'scheduled'}
-                      id={`showtime-${st.id}`}
+                      key={st.showtimeId} // Backend dùng showtimeId làm khóa chính
+                      className={`showtime-time-btn ${st.status !== 'active' ? 'showtime-time-btn--disabled' : ''}`}
+                      onClick={() => st.status === 'active' && selectShowtime(st, group.hall)}
+                      disabled={st.status !== 'active'}
                     >
-                      <span className="showtime-time-btn__time">{formatTime(st.startTime)}</span>
-                      <span className="showtime-time-btn__price">{formatPrice(st.basePrice)}</span>
-                      {st.isPremiere && <span className="showtime-time-btn__premiere">Premiere</span>}
+                      {/* Chú ý: st ở đây chính là item.showtime từ Backend */}
+                      <span className="showtime-time-btn__time">
+                        {formatTime(st.startTime.split('T')[1])}
+                      </span>
+                      <span className="showtime-time-btn__price">
+                        {/* Kiểm tra đúng tên thuộc tính trả về từ API (thường là basePrice) */}
+                        {formatPrice(st.basePrice || 0)}
+                      </span>
                     </button>
                   ))}
               </div>

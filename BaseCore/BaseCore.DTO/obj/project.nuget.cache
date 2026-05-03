@@ -1,12 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "eVqN8DvNi8Y=",
+  "dgSpecHash": "9d4mNgznfr0=",
   "success": true,
-  "projectFilePath": "D:\\DE CUONG\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj",
-  "expectedPackageFiles": [
-    "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.24\\microsoft.netcore.app.ref.8.0.24.nupkg.sha512",
-    "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.24\\microsoft.windowsdesktop.app.ref.8.0.24.nupkg.sha512",
-    "C:\\Users\\NGOC MAI_ PC\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.24\\microsoft.aspnetcore.app.ref.8.0.24.nupkg.sha512"
-  ],
+  "projectFilePath": "C:\\webb_ban_ve_xem_phim\\Movie_Ticket_Booking\\BaseCore\\BaseCore.DTO\\BaseCore.DTO.csproj",
+  "expectedPackageFiles": [],
   "logs": []
 }

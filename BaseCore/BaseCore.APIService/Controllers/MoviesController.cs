@@ -36,6 +36,18 @@ namespace BaseCore.APIService.Controllers
                 .OrderByDescending(x => x.ReleaseDate)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .Select(x => new
+                {
+                    id = x.MovieId,
+                    movieId = x.MovieId,
+                    title = x.Title,
+                    titleEn = x.TitleEn,
+                    durationMin = x.DurationMins,
+                    releaseDate = x.ReleaseDate,
+                    posterUrl = x.PosterUrl,
+                    imdbRating = x.ImdbRating,
+                    status = x.Status
+                })
                 .ToListAsync();
 
             return Ok(new { items, totalCount, page, pageSize, totalPages = (int)Math.Ceiling((double)totalCount / pageSize) });

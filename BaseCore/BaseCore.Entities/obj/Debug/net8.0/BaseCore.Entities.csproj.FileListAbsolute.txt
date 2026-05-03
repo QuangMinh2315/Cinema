@@ -135,3 +135,21 @@ D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\Bas
 D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\refint\BaseCore.Entities.dll
 D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\BaseCore.Entities.pdb
 D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\ref\BaseCore.Entities.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\bin\Debug\net8.0\BaseCore.Entities.deps.json
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\bin\Debug\net8.0\BaseCore.Entities.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\bin\Debug\net8.0\BaseCore.Entities.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\bin\Debug\net8.0\BaseCore.Common.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\bin\Debug\net8.0\BaseCore.DTO.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\bin\Debug\net8.0\BaseCore.Common.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\bin\Debug\net8.0\BaseCore.DTO.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\BaseCore.Entities.csproj.AssemblyReference.cache
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\BaseCore.Entities.GeneratedMSBuildEditorConfig.editorconfig
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\BaseCore.Entities.AssemblyInfoInputs.cache
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\BaseCore.Entities.AssemblyInfo.cs
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\BaseCore.Entities.csproj.CoreCompileInputs.cache
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\BaseCore.Entities.sourcelink.json
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\BaseCore.E7D3D7DB.Up2Date
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\BaseCore.Entities.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\refint\BaseCore.Entities.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\BaseCore.Entities.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Entities\obj\Debug\net8.0\ref\BaseCore.Entities.dll

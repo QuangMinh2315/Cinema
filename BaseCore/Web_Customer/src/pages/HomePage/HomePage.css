@@ -115,7 +115,7 @@
 
 .hero__btn--primary {
   background: var(--primary);
-  color: #000;
+  color: #fff;
   box-shadow: var(--shadow-glow);
 }
 

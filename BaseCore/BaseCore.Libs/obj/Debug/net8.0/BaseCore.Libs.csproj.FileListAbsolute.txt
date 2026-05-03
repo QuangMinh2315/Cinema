@@ -151,3 +151,23 @@ D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCor
 D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\refint\BaseCore.Libs.dll
 D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCore.Libs.pdb
 D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\ref\BaseCore.Libs.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\bin\Debug\net8.0\BaseCore.Libs.deps.json
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\bin\Debug\net8.0\BaseCore.Libs.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\bin\Debug\net8.0\BaseCore.Libs.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\bin\Debug\net8.0\BaseCore.Common.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\bin\Debug\net8.0\BaseCore.DTO.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\bin\Debug\net8.0\BaseCore.Entities.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\bin\Debug\net8.0\BaseCore.Entities.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\bin\Debug\net8.0\BaseCore.Common.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\bin\Debug\net8.0\BaseCore.DTO.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCore.Libs.csproj.AssemblyReference.cache
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCore.Libs.GeneratedMSBuildEditorConfig.editorconfig
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCore.Libs.AssemblyInfoInputs.cache
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCore.Libs.AssemblyInfo.cs
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCore.Libs.csproj.CoreCompileInputs.cache
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCore.Libs.sourcelink.json
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCore.063C3EEA.Up2Date
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCore.Libs.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\refint\BaseCore.Libs.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\BaseCore.Libs.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.Libs\obj\Debug\net8.0\ref\BaseCore.Libs.dll

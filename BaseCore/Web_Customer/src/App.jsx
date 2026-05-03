@@ -7,6 +7,7 @@ import MoviesPage from './pages/MoviesPage/MoviesPage';
 import PromotionsPage from './pages/PromotionsPage/PromotionsPage';
 import LoginPage from './pages/AuthPages/LoginPage';
 import RegisterPage from './pages/AuthPages/RegisterPage';
+import LoginSuccess from './pages/AuthPages/LoginSuccess';
 import './App.css';
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
           <Route path="/promotions" element={<PromotionsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login-success" element={<LoginSuccess />} />
         </Routes>
       </main>
       <Footer />

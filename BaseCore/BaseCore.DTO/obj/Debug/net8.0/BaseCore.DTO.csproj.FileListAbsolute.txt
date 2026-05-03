@@ -92,3 +92,15 @@ D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\BaseCore
 D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\refint\BaseCore.DTO.dll
 D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\BaseCore.DTO.pdb
 D:\DE CUONG\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\ref\BaseCore.DTO.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\bin\Debug\net8.0\BaseCore.DTO.deps.json
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\bin\Debug\net8.0\BaseCore.DTO.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\bin\Debug\net8.0\BaseCore.DTO.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\BaseCore.DTO.GeneratedMSBuildEditorConfig.editorconfig
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\BaseCore.DTO.AssemblyInfoInputs.cache
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\BaseCore.DTO.AssemblyInfo.cs
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\BaseCore.DTO.csproj.CoreCompileInputs.cache
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\BaseCore.DTO.sourcelink.json
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\BaseCore.DTO.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\refint\BaseCore.DTO.dll
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\BaseCore.DTO.pdb
+C:\webb_ban_ve_xem_phim\Movie_Ticket_Booking\BaseCore\BaseCore.DTO\obj\Debug\net8.0\ref\BaseCore.DTO.dll

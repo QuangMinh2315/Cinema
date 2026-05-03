@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BaseCore.Repository.Migrations
 {
     [DbContext(typeof(MySqlDbContext))]
-    [Migration("20260429095449_Init")]
+    [Migration("20260429134254_Init")]
     partial class Init
     {
         /// <inheritdoc />
