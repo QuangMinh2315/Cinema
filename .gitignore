@@ -1,1 +1,24 @@
-/web
+# .NET build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+
+# Test / coverage
+TestResults/
+coverage/
+*.coverage
+*.coveragexml

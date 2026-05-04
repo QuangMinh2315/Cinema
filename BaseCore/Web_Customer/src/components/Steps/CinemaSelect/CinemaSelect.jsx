@@ -21,7 +21,7 @@ export default function CinemaSelect() {
 
   const filtered = cinemas.filter(c => {
     const matchCity = !cityFilter || c.city === cityFilter;
-    const matchSearch = !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.address.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = !search || c.cinemaName?.toLowerCase().includes(search.toLowerCase()) || c.address?.toLowerCase().includes(search.toLowerCase());
     return matchCity && matchSearch;
   });
 
@@ -82,20 +82,20 @@ export default function CinemaSelect() {
         <div className="cinema-select__grid">
           {filtered.map(cinema => (
             <button
-              key={cinema.id}
-              className={`cinema-card ${selectedCinema?.id === cinema.id ? 'cinema-card--selected' : ''}`}
+              key={cinema.cinemaId}
+              className={`cinema-card ${selectedCinema?.cinemaId === cinema.cinemaId ? 'cinema-card--selected' : ''}`}
               onClick={() => selectCinema(cinema)}
-              id={`cinema-${cinema.id}`}
+              id={`cinema-${cinema.cinemaId}`}
             >
               <div className="cinema-card__img">
-                {cinema.thumbnailUrl ? (
-                  <img src={cinema.thumbnailUrl} alt={cinema.name} />
+                {cinema.imageUrl ? (
+                  <img src={cinema.imageUrl} alt={cinema.cinemaName} />
                 ) : (
                   <div className="cinema-card__placeholder">🏛️</div>
                 )}
               </div>
               <div className="cinema-card__info">
-                <h3 className="cinema-card__name">{cinema.name}</h3>
+                <h3 className="cinema-card__name">{cinema.cinemaName}</h3>
                 <p className="cinema-card__address">
                   <span className="cinema-card__pin">📍</span>
                   {cinema.address}

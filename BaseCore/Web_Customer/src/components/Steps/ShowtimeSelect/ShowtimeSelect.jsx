@@ -11,7 +11,7 @@ export default function ShowtimeSelect() {
   useEffect(() => {
     if (!cinema || !movie) return;
     showtimeApi
-      .getAll({ movieId: movie.id, cinemaId: cinema.id })
+      .getAll({ movieId: movie.movieId, cinemaId: cinema.cinemaId })
       .then(data => setShowtimes(data))
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -21,7 +21,9 @@ export default function ShowtimeSelect() {
   const dateGroups = useMemo(() => {
     const groups = {};
     showtimes.forEach(item => {
-      const dateStr = item.showtime.showDate?.split('T')[0];
+      if (!item.showtime?.startTime) return;
+      // startTime may be full ISO string: "2026-05-01T09:00:00"
+      const dateStr = item.showtime.startTime.split('T')[0];
       if (!groups[dateStr]) groups[dateStr] = [];
       groups[dateStr].push(item);
     });
@@ -62,7 +64,7 @@ export default function ShowtimeSelect() {
   const hallGroups = useMemo(() => {
     const groups = {};
     currentShowtimes.forEach(item => {
-      const hallId = item.hall.id;
+      const hallId = item.hall.hallId;
       if (!groups[hallId]) groups[hallId] = { hall: item.hall, cinema: item.cinema, showtimes: [] };
       groups[hallId].showtimes.push(item.showtime);
     });
@@ -102,7 +104,7 @@ export default function ShowtimeSelect() {
             {movie?.posterUrl && <img src={movie.posterUrl} alt="" className="showtime-select__movie-thumb" />}
             <div>
               <strong>{movie?.title}</strong>
-              <span>{movie?.durationMin} phút • {cinema?.name}</span>
+              <span>{movie?.durationMins} phút • {cinema?.cinemaName}</span>
             </div>
           </div>
         </div>
@@ -132,11 +134,11 @@ export default function ShowtimeSelect() {
       ) : (
         <div className="showtime-select__halls">
           {hallGroups.map(group => (
-            <div key={group.hall.id} className="showtime-hall">
+            <div key={group.hall.hallId} className="showtime-hall">
               <div className="showtime-hall__header">
-                <h3 className="showtime-hall__name">{group.hall.name}</h3>
+                <h3 className="showtime-hall__name">{group.hall.hallName}</h3>
                 <span className="showtime-hall__format">
-                  {group.hall.screenFormatId === 1 ? '2D' : group.hall.screenFormatId === 2 ? '3D' : group.hall.screenFormatId === 3 ? 'IMAX' : '4DX'}
+                  {group.hall.hallTypeId === 1 ? '2D' : group.hall.hallTypeId === 2 ? '3D' : group.hall.hallTypeId === 3 ? 'IMAX' : group.hall.hallTypeId === 4 ? '4DX' : '2D'}
                 </span>
               </div>
               <div className="showtime-hall__times">
@@ -144,15 +146,15 @@ export default function ShowtimeSelect() {
                   .sort((a, b) => a.startTime.localeCompare(b.startTime))
                   .map(st => (
                     <button
-                      key={st.id}
+                      key={st.showtimeId}
                       className={`showtime-time-btn ${st.status !== 'scheduled' ? 'showtime-time-btn--disabled' : ''}`}
                       onClick={() => st.status === 'scheduled' && selectShowtime(st, group.hall)}
                       disabled={st.status !== 'scheduled'}
-                      id={`showtime-${st.id}`}
+                      id={`showtime-${st.showtimeId}`}
                     >
-                      <span className="showtime-time-btn__time">{formatTime(st.startTime)}</span>
-                      <span className="showtime-time-btn__price">{formatPrice(st.basePrice)}</span>
-                      {st.isPremiere && <span className="showtime-time-btn__premiere">Premiere</span>}
+                      <span className="showtime-time-btn__time">{formatTime(st.startTime?.split('T')[1])}</span>
+                      <span className="showtime-time-btn__price">85.000đ</span>
+                      {st.isSpecial && <span className="showtime-time-btn__premiere">Đặc biệt</span>}
                     </button>
                   ))}
               </div>

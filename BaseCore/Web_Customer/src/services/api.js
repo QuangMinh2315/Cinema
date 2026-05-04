@@ -18,12 +18,32 @@ async function request(endpoint, options = {}) {
     ...options,
   };
 
-  const response = await fetch(url, config);
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Network error' }));
-    throw new Error(error.message || `HTTP ${response.status}`);
+  console.log(`[API] ${options.method || 'GET'} ${url}`);
+
+  let response;
+  try {
+    response = await fetch(url, config);
+  } catch (networkErr) {
+    console.error('[API] Network error:', networkErr);
+    throw new Error('Không thể kết nối đến server. Vui lòng kiểm tra backend đang chạy.');
   }
-  return response.json();
+
+  // Read response body as text first to avoid json parse failures
+  const text = await response.text();
+  let data;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const errMsg = data?.message || data?.title || `HTTP ${response.status}: ${response.statusText}`;
+    console.error(`[API] Error ${response.status}:`, data || text);
+    throw new Error(errMsg);
+  }
+
+  return data;
 }
 
 // ===== Auth =====

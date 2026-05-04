@@ -43,7 +43,27 @@ namespace BaseCore.APIService.Controllers
                 query = query.Where(x => x.showtime.StartTime >= day && x.showtime.StartTime < nextDay);
             }
 
-            return Ok(await query.OrderBy(x => x.showtime.StartTime).ToListAsync());
+            // Normalize showtime statuses so frontend gets consistent 'scheduled'/'cancelled' values
+            var results = await query.OrderBy(x => x.showtime.StartTime).ToListAsync();
+            var normalized = results.Select(x => new
+            {
+                showtime = new
+                {
+                    x.showtime.ShowtimeId,
+                    x.showtime.MovieId,
+                    x.showtime.HallId,
+                    x.showtime.StartTime,
+                    x.showtime.EndTime,
+                    x.showtime.LanguageType,
+                    x.showtime.IsSpecial,
+                    status = NormalizeShowtimeStatus(x.showtime.Status),
+                    x.showtime.CreatedAt
+                },
+                x.hall,
+                x.cinema,
+                x.movie
+            }).ToList();
+            return Ok(normalized);
         }
 
         [HttpGet("{id:int}")]
@@ -74,6 +94,18 @@ namespace BaseCore.APIService.Controllers
                 .ToListAsync();
 
             return Ok(new { showtime, seats });
+        }
+
+        // Normalize DB status (Active/active) -> 'scheduled' for frontend
+        private static string NormalizeShowtimeStatus(string? status)
+        {
+            return status?.ToLowerInvariant() switch
+            {
+                "active" or "scheduled" or null => "scheduled",
+                "cancelled" or "cancel" => "cancelled",
+                "finished" or "done" or "ended" => "finished",
+                _ => status ?? "scheduled"
+            };
         }
 
         [HttpPost]

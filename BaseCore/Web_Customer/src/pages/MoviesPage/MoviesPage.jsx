@@ -83,14 +83,14 @@ export default function MoviesPage() {
           <>
             <div className="movies-page__grid">
               {movies.map(movie => (
-                <div key={movie.id} className="mp-movie-card" id={`mp-movie-${movie.id}`}>
+                <div key={movie.movieId} className="mp-movie-card" id={`mp-movie-${movie.movieId}`}>
                   <div className="mp-movie-card__poster" onClick={() => setSelectedMovie(movie)}>
                     {movie.posterUrl ? (
                       <img src={movie.posterUrl} alt={movie.title} loading="lazy" />
                     ) : (
                       <div className="mp-movie-card__placeholder">🎬</div>
                     )}
-                    {movie.rated && <span className="mp-movie-card__rated">{movie.rated}</span>}
+                    {movie.ageRating && <span className="mp-movie-card__rated">{movie.ageRating}</span>}
                     {movie.imdbRating && (
                       <span className="mp-movie-card__rating">⭐ {Number(movie.imdbRating).toFixed(1)}</span>
                     )}
@@ -101,7 +101,7 @@ export default function MoviesPage() {
                   <div className="mp-movie-card__body">
                     <h3 className="mp-movie-card__title">{movie.title}</h3>
                     <div className="mp-movie-card__meta">
-                      <span>⏱ {movie.durationMin} phút</span>
+                      <span>⏱ {movie.durationMins} phút</span>
                       {movie.releaseDate && <span>📅 {formatDate(movie.releaseDate)}</span>}
                     </div>
                     <Link to="/booking" className="mp-movie-card__book">🎟️ Đặt vé</Link>
@@ -152,20 +152,19 @@ export default function MoviesPage() {
                 )}
                 <div className="movie-modal__info">
                   <h2 className="movie-modal__title">{selectedMovie.title}</h2>
-                  {selectedMovie.originalTitle && (
-                    <p className="movie-modal__original">{selectedMovie.originalTitle}</p>
+                  {selectedMovie.titleEn && (
+                    <p className="movie-modal__original">{selectedMovie.titleEn}</p>
                   )}
 
                   <div className="movie-modal__badges">
-                    {selectedMovie.rated && <span className="movie-modal__badge movie-modal__badge--red">{selectedMovie.rated}</span>}
+                    {selectedMovie.ageRating && <span className="movie-modal__badge movie-modal__badge--red">{selectedMovie.ageRating}</span>}
                     {selectedMovie.imdbRating && <span className="movie-modal__badge movie-modal__badge--gold">⭐ {Number(selectedMovie.imdbRating).toFixed(1)}</span>}
                   </div>
 
                   <div className="movie-modal__details">
-                    <div className="movie-modal__detail"><strong>Thời lượng:</strong> {selectedMovie.durationMin} phút</div>
+                    <div className="movie-modal__detail"><strong>Thời lượng:</strong> {selectedMovie.durationMins} phút</div>
                     {selectedMovie.director && <div className="movie-modal__detail"><strong>Đạo diễn:</strong> {selectedMovie.director}</div>}
                     {selectedMovie.castMembers && <div className="movie-modal__detail"><strong>Diễn viên:</strong> {selectedMovie.castMembers}</div>}
-                    {selectedMovie.country && <div className="movie-modal__detail"><strong>Quốc gia:</strong> {selectedMovie.country}</div>}
                     {selectedMovie.language && <div className="movie-modal__detail"><strong>Ngôn ngữ:</strong> {selectedMovie.language}</div>}
                     {selectedMovie.releaseDate && <div className="movie-modal__detail"><strong>Khởi chiếu:</strong> {formatDate(selectedMovie.releaseDate)}</div>}
                   </div>

@@ -16,6 +16,18 @@ namespace BaseCore.APIService.Controllers
             _context = context;
         }
 
+        // Normalize frontend snake_case status -> DB PascalCase
+        private static string? NormalizeStatus(string? status)
+        {
+            if (string.IsNullOrWhiteSpace(status)) return null;
+            return status.ToLowerInvariant() switch
+            {
+                "now_showing" or "nowshowing" => "NowShowing",
+                "coming_soon" or "comingsoon" => "ComingSoon",
+                _ => status  // pass through as-is for any other value
+            };
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] string? keyword, [FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 12)
         {
@@ -26,9 +38,10 @@ namespace BaseCore.APIService.Controllers
                 query = query.Where(x => x.Title.Contains(keyword) || (x.TitleEn != null && x.TitleEn.Contains(keyword)));
             }
 
-            if (!string.IsNullOrWhiteSpace(status))
+            var normalizedStatus = NormalizeStatus(status);
+            if (!string.IsNullOrWhiteSpace(normalizedStatus))
             {
-                query = query.Where(x => x.Status == status);
+                query = query.Where(x => x.Status == normalizedStatus);
             }
 
             var totalCount = await query.CountAsync();

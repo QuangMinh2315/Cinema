@@ -36,28 +36,24 @@ export default function PromotionsPage() {
         ) : (
           <div className="promos-page__grid">
             {promotions.map(promo => (
-              <div key={promo.id} className="promo-card" id={`promo-card-${promo.id}`}>
+              <div key={promo.promoId} className="promo-card" id={`promo-card-${promo.promoId}`}>
                 <div className="promo-card__banner">
-                  {promo.bannerUrl ? (
-                    <img src={promo.bannerUrl} alt={promo.name} />
-                  ) : (
-                    <div className="promo-card__banner-placeholder"><span>🎉</span></div>
-                  )}
+                  <div className="promo-card__banner-placeholder"><span>🎉</span></div>
                   <div className="promo-card__discount-badge">
-                    {promo.type === 'percent' ? `${promo.discountValue}%` : formatPrice(promo.discountValue)}
+                    {promo.discountType === 'percent' ? `${promo.discountValue}%` : formatPrice(promo.discountValue)}
                   </div>
                 </div>
                 <div className="promo-card__body">
-                  <h3 className="promo-card__name">{promo.name}</h3>
+                  <h3 className="promo-card__name">{promo.promoCode}</h3>
                   {promo.description && <p className="promo-card__desc">{promo.description}</p>}
                   <div className="promo-card__details">
                     <div className="promo-card__detail">
                       <span className="promo-card__detail-label">Đơn tối thiểu:</span>
-                      <span>{formatPrice(promo.minOrderValue)}</span>
+                      <span>{formatPrice(promo.minOrderAmt)}</span>
                     </div>
                     <div className="promo-card__detail">
                       <span className="promo-card__detail-label">Thời gian:</span>
-                      <span>{formatDate(promo.startDate)} - {formatDate(promo.endDate)}</span>
+                      <span>{formatDate(promo.validFrom)} - {formatDate(promo.validTo)}</span>
                     </div>
                   </div>
                 </div>
