@@ -13,37 +13,29 @@ export default function SeatSelect() {
   useEffect(() => {
     if (!showtime || !hall) return;
     Promise.all([
-      showtimeApi.getById(showtime.id),
-      cinemaApi.getSeats(hall.id),
+      showtimeApi.getById(showtime.showtimeId),
       lookupApi.getAll(),
     ])
-      .then(([stData, seats, lookups]) => {
+      .then(([stData, lookups]) => {
         setShowtimeSeats(stData.seats || []);
-        setHallSeats(seats || []);
         setSeatTypes(lookups.seatTypes || []);
       })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [showtime, hall]);
 
-  // Merge seat info with showtime seat status
+  // Map seat info with showtime seat status
   const seatMap = useMemo(() => {
     const map = {};
-    hallSeats.forEach(s => {
-      map[s.id] = { ...s, status: 'available', showtimeSeatId: null, finalPrice: showtime?.basePrice || 0 };
-    });
     showtimeSeats.forEach(ss => {
-      if (map[ss.seatId]) {
-        map[ss.seatId] = {
-          ...map[ss.seatId],
-          status: ss.status,
-          showtimeSeatId: ss.id,
-          finalPrice: ss.finalPrice || map[ss.seatId].finalPrice,
-        };
-      }
+      map[ss.seat.seatId] = {
+        ...ss.seat,
+        status: ss.status,
+        finalPrice: 85000,
+      };
     });
     return map;
-  }, [hallSeats, showtimeSeats, showtime]);
+  }, [showtimeSeats, showtime]);
 
   // Group by rows
   const rows = useMemo(() => {
@@ -58,15 +50,19 @@ export default function SeatSelect() {
 
   const seatTypeMap = useMemo(() => {
     const map = {};
-    seatTypes.forEach(st => { map[st.id] = st; });
+    seatTypes.forEach(st => {
+      // support both seatTypeId (entity) and id (legacy)
+      const key = st.seatTypeId ?? st.id;
+      if (key != null) map[key] = st;
+    });
     return map;
   }, [seatTypes]);
 
   const handleSeatClick = (seat) => {
     if (seat.status !== 'available') return;
     toggleSeat({
-      id: seat.showtimeSeatId || seat.id,
-      seatId: seat.id,
+      id: seat.seatId,
+      seatId: seat.seatId,
       seatCode: seat.seatCode,
       seatTypeId: seat.seatTypeId,
       finalPrice: seat.finalPrice,
@@ -76,8 +72,7 @@ export default function SeatSelect() {
   };
 
   const isSelected = (seat) => {
-    const seatIdentifier = seat.showtimeSeatId || seat.id;
-    return selectedSeats.some(s => s.id === seatIdentifier);
+    return selectedSeats.some(s => s.id === seat.seatId);
   };
 
   const getSeatClass = (seat) => {
@@ -122,7 +117,7 @@ export default function SeatSelect() {
                 <div className="seat-row__seats">
                   {seats.map(seat => (
                     <button
-                      key={seat.id}
+                      key={seat.seatId}
                       className={`seat ${getSeatClass(seat)}`}
                       onClick={() => handleSeatClick(seat)}
                       disabled={seat.status !== 'available' && !isSelected(seat)}
@@ -172,8 +167,8 @@ export default function SeatSelect() {
               {movie?.posterUrl && <img src={movie.posterUrl} alt="" className="seat-summary__poster" />}
               <div>
                 <strong>{movie?.title}</strong>
-                <p>{cinema?.name} • {hall?.name}</p>
-                <p>{showtime?.showDate?.split('T')[0]} • {showtime?.startTime?.split(':').slice(0, 2).join(':')}</p>
+                <p>{cinema?.cinemaName} • {hall?.hallName}</p>
+                <p>{showtime?.startTime?.split('T')[0]} • {showtime?.startTime?.split('T')[1]?.split(':').slice(0, 2).join(':')}</p>
               </div>
             </div>
 

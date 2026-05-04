@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { bookingApi } from '../../../services/api';
 import { useBooking } from '../../../context/BookingContext';
+import { useAuth } from '../../../context/AuthContext';
 import './Invoice.css';
 
 export default function Invoice() {
@@ -9,6 +10,7 @@ export default function Invoice() {
     subtotalTickets, subtotalProducts, discountAmount, totalAmount,
     voucherCode, voucher, order, setOrder, reset,
   } = useBooking();
+  const { user } = useAuth();
   const [payMethod, setPayMethod] = useState('momo');
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
@@ -20,35 +22,69 @@ export default function Invoice() {
     setProcessing(true);
     setError('');
     try {
-      // Create booking
+      // Use authenticated user ID, fallback to 1 for demo/guest mode
+      const userId = user?.userId ?? user?.UserId ?? 1;
+      const stId = showtime?.showtimeId ?? showtime?.ShowtimeId;
+
+      if (!stId) {
+        setError('Thiếu thông tin suất chiếu. Vui lòng quay lại chọn suất chiếu.');
+        setProcessing(false);
+        return;
+      }
+
+      if (!selectedSeats || selectedSeats.length === 0) {
+        setError('Vui lòng chọn ít nhất một ghế.');
+        setProcessing(false);
+        return;
+      }
+
+      // Build booking payload matching CreateBookingDto exactly
       const bookingData = {
-        userId: 1, // Demo user
-        showtimeId: showtime.id,
-        showtimeSeatIds: selectedSeats.map(s => s.id),
-        products: selectedProducts.map(p => ({
-          productId: p.product.id,
-          quantity: p.quantity,
+        userId: userId,
+        showtimeId: stId,
+        seats: selectedSeats.map(s => ({
+          seatId: s.seatId,
+          price: s.finalPrice || 85000,
         })),
-        discountAmount: discountAmount,
-        pointsRedeemed: 0,
-        pointsDiscount: 0,
-        voucherId: voucher?.id || null,
-        promotionId: null,
+        concessions: selectedProducts
+          .filter(p => p.product && p.quantity > 0)
+          .map(p => ({
+            itemId: p.product.itemId,
+            quantity: p.quantity,
+          })),
+        discountAmount: discountAmount || 0,
+        bookingChannel: 'web',
       };
 
+      console.log('[Booking] Submitting payload:', JSON.stringify(bookingData, null, 2));
+
       const createdOrder = await bookingApi.create(bookingData);
+      console.log('[Booking] Created order:', createdOrder);
       setOrder(createdOrder);
 
-      // Simulate payment
-      await bookingApi.addPayment(createdOrder.id, {
-        method: payMethod,
-        amount: createdOrder.totalAmount,
+      // Add payment record (simulate payment success)
+      const payMethodId =
+        payMethod === 'momo' ? 1
+        : payMethod === 'zalopay' ? 2
+        : payMethod === 'vnpay' ? 3
+        : payMethod === 'visa' ? 4
+        : 5; // atm
+
+      const bookingId = createdOrder.bookingId ?? createdOrder.BookingId;
+      const payAmount = createdOrder.finalAmount ?? createdOrder.FinalAmount ?? createdOrder.totalAmount ?? createdOrder.TotalAmount ?? totalAmount;
+
+      await bookingApi.addPayment(bookingId, {
+        methodId: payMethodId,
+        amount: payAmount,
         status: 'success',
+        transactionRef: `TXN${Date.now()}`,
         paidAt: new Date().toISOString(),
       });
 
+      console.log('[Booking] Payment added successfully');
       setSuccess(true);
     } catch (err) {
+      console.error('[Booking] Error:', err);
       setError(err.message || 'Đã có lỗi xảy ra. Vui lòng thử lại.');
     } finally {
       setProcessing(false);
@@ -66,7 +102,7 @@ export default function Invoice() {
           <div className="invoice-success__ticket">
             <div className="invoice-success__ticket-header">
               <span>🎬 CINEVERSE</span>
-              <span className="invoice-success__order-code">{order?.orderCode}</span>
+              <span className="invoice-success__order-code">{order?.bookingCode}</span>
             </div>
 
             <div className="invoice-success__ticket-body">
@@ -76,11 +112,11 @@ export default function Invoice() {
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Rạp</span>
-                <span>{cinema?.name} • {hall?.name}</span>
+                <span>{cinema?.cinemaName} • {hall?.hallName}</span>
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Suất chiếu</span>
-                <span>{showtime?.showDate?.split('T')[0]} • {showtime?.startTime?.split(':').slice(0, 2).join(':')}</span>
+                <span>{showtime?.startTime?.split('T')[0]} • {showtime?.startTime?.split('T')[1]?.split(':').slice(0, 2).join(':')}</span>
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Ghế</span>
@@ -127,10 +163,10 @@ export default function Invoice() {
                 {movie?.posterUrl && <img src={movie.posterUrl} alt="" className="invoice-card__poster" />}
                 <div>
                   <strong className="invoice-card__movie-title">{movie?.title}</strong>
-                  <p>{movie?.durationMin} phút • {movie?.rated || 'P'}</p>
-                  <p>{cinema?.name}</p>
-                  <p>{hall?.name}</p>
-                  <p>{showtime?.showDate?.split('T')[0]} • {showtime?.startTime?.split(':').slice(0, 2).join(':')}</p>
+                  <p>{movie?.durationMins} phút • {movie?.ageRating || 'P'}</p>
+                  <p>{cinema?.cinemaName}</p>
+                  <p>{hall?.hallName}</p>
+                  <p>{showtime?.startTime?.split('T')[0]} • {showtime?.startTime?.split('T')[1]?.split(':').slice(0, 2).join(':')}</p>
                 </div>
               </div>
             </div>
@@ -184,8 +220,8 @@ export default function Invoice() {
                   </thead>
                   <tbody>
                     {selectedProducts.map(p => (
-                      <tr key={p.product.id}>
-                        <td>{p.product.name}</td>
+                      <tr key={p.product.itemId}>
+                        <td>{p.product.itemName}</td>
                         <td>{p.quantity}</td>
                         <td>{formatPrice(p.product.price * p.quantity)}</td>
                       </tr>

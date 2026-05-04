@@ -73,12 +73,12 @@ function bookingReducer(state, action) {
       const { product, quantity } = action.payload;
       let selectedProducts;
       if (quantity <= 0) {
-        selectedProducts = state.selectedProducts.filter(p => p.product.id !== product.id);
+        selectedProducts = state.selectedProducts.filter(p => p.product.itemId !== product.itemId);
       } else {
-        const exists = state.selectedProducts.find(p => p.product.id === product.id);
+        const exists = state.selectedProducts.find(p => p.product.itemId === product.itemId);
         if (exists) {
           selectedProducts = state.selectedProducts.map(p =>
-            p.product.id === product.id ? { ...p, quantity } : p
+            p.product.itemId === product.itemId ? { ...p, quantity } : p
           );
         } else {
           selectedProducts = [...state.selectedProducts, { product, quantity }];

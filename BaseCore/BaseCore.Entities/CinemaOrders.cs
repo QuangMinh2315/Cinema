@@ -104,8 +104,9 @@ namespace BaseCore.Entities
         [Column("unit_price")]
         public decimal UnitPrice { get; set; }
 
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [Column("subtotal")]
-        public decimal Subtotal { get; set; }
+        public decimal? Subtotal { get; set; }
     }
 
     [Table("payments")]

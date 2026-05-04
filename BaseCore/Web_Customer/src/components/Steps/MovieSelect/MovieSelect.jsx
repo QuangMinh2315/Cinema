@@ -32,7 +32,7 @@ export default function MovieSelect() {
         <div>
           <h2 className="section-title">Chọn phim</h2>
           <p className="movie-select__subtitle">
-            Rạp: <strong>{cinema?.name}</strong>
+            Rạp: <strong>{cinema?.cinemaName}</strong>
           </p>
         </div>
       </div>
@@ -83,10 +83,10 @@ export default function MovieSelect() {
         <div className="movie-select__grid">
           {filtered.map(movie => (
             <button
-              key={movie.id}
-              className={`movie-card ${selectedMovie?.id === movie.id ? 'movie-card--selected' : ''}`}
+              key={movie.movieId}
+              className={`movie-card ${selectedMovie?.movieId === movie.movieId ? 'movie-card--selected' : ''}`}
               onClick={() => selectMovie(movie)}
-              id={`movie-${movie.id}`}
+              id={`movie-${movie.movieId}`}
             >
               <div className="movie-card__poster">
                 {movie.posterUrl ? (
@@ -94,8 +94,8 @@ export default function MovieSelect() {
                 ) : (
                   <div className="movie-card__poster-placeholder">🎬</div>
                 )}
-                {movie.rated && (
-                  <span className="movie-card__rated">{movie.rated}</span>
+                {movie.ageRating && (
+                  <span className="movie-card__rated">{movie.ageRating}</span>
                 )}
                 {movie.imdbRating && (
                   <span className="movie-card__rating">⭐ {Number(movie.imdbRating).toFixed(1)}</span>
@@ -107,14 +107,11 @@ export default function MovieSelect() {
               <div className="movie-card__body">
                 <h3 className="movie-card__title">{movie.title}</h3>
                 <div className="movie-card__details">
-                  <span className="movie-card__duration">⏱ {movie.durationMin} phút</span>
+                  <span className="movie-card__duration">⏱ {movie.durationMins} phút</span>
                   {movie.releaseDate && (
                     <span className="movie-card__date">📅 {formatDate(movie.releaseDate)}</span>
                   )}
                 </div>
-                {movie.country && (
-                  <span className="movie-card__country">{movie.country}</span>
-                )}
               </div>
             </button>
           ))}

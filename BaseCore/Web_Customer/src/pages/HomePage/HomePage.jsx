@@ -52,15 +52,15 @@ export default function HomePage() {
             <div className="hero__overlay" />
             <div className="hero__content container">
               <div className="hero__info">
-                {heroMovie.rated && <span className="hero__rated">{heroMovie.rated}</span>}
+                {heroMovie.ageRating && <span className="hero__rated">{heroMovie.ageRating}</span>}
                 <h1 className="hero__title">{heroMovie.title}</h1>
-                {heroMovie.originalTitle && (
-                  <p className="hero__original-title">{heroMovie.originalTitle}</p>
+                {heroMovie.titleEn && (
+                  <p className="hero__original-title">{heroMovie.titleEn}</p>
                 )}
                 <div className="hero__meta">
-                  {heroMovie.durationMin && <span>⏱ {heroMovie.durationMin} phút</span>}
+                  {heroMovie.durationMins && <span>⏱ {heroMovie.durationMins} phút</span>}
                   {heroMovie.imdbRating && <span>⭐ {Number(heroMovie.imdbRating).toFixed(1)}</span>}
-                  {heroMovie.country && <span>🌍 {heroMovie.country}</span>}
+                  {heroMovie.language && <span>🌍 {heroMovie.language}</span>}
                 </div>
                 {heroMovie.synopsis && (
                   <p className="hero__synopsis">{heroMovie.synopsis.substring(0, 200)}...</p>
@@ -199,19 +199,16 @@ export default function HomePage() {
           </div>
           <div className="home-promo-grid">
             {promotions.slice(0, 4).map(promo => (
-              <div key={promo.id} className="home-promo-card" id={`promo-${promo.id}`}>
-                {promo.bannerUrl && (
-                  <img src={promo.bannerUrl} alt={promo.name} className="home-promo-card__img" />
-                )}
+              <div key={promo.promoId} className="home-promo-card" id={`promo-${promo.promoId}`}>
                 <div className="home-promo-card__body">
-                  <h3>{promo.name}</h3>
+                  <h3>{promo.promoCode}</h3>
                   <p>{promo.description}</p>
                   <div className="home-promo-card__meta">
                     <span className="home-promo-card__discount">
-                      {promo.type === 'percent' ? `Giảm ${promo.discountValue}%` : `Giảm ${formatPrice(promo.discountValue)}`}
+                      {promo.discountType === 'percent' ? `Giảm ${promo.discountValue}%` : `Giảm ${formatPrice(promo.discountValue)}`}
                     </span>
                     <span className="home-promo-card__period">
-                      {new Date(promo.endDate).toLocaleDateString('vi-VN')}
+                      {new Date(promo.validTo).toLocaleDateString('vi-VN')}
                     </span>
                   </div>
                 </div>
@@ -238,7 +235,7 @@ function MovieCard({ movie }) {
         ) : (
           <div className="home-movie-card__placeholder">🎬</div>
         )}
-        {movie.rated && <span className="home-movie-card__rated">{movie.rated}</span>}
+        {movie.ageRating && <span className="home-movie-card__rated">{movie.ageRating}</span>}
         {movie.imdbRating && (
           <span className="home-movie-card__rating">⭐ {Number(movie.imdbRating).toFixed(1)}</span>
         )}
@@ -249,7 +246,7 @@ function MovieCard({ movie }) {
       <div className="home-movie-card__info">
         <h3 className="home-movie-card__title">{movie.title}</h3>
         <div className="home-movie-card__meta">
-          <span>⏱ {movie.durationMin}p</span>
+          <span>⏱ {movie.durationMins}p</span>
           {movie.releaseDate && <span>📅 {formatDate(movie.releaseDate)}</span>}
         </div>
       </div>
