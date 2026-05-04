@@ -1,1 +1,68 @@
-/web
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Production
+dist/
+build/
+
+# Misc
+.DS_Store
+.env.production
+
+# Coverage
+coverage/
+.nyc_output/
+
+# IDE
+.vscode/
+.idea/
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# OS generated files
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Compiled .net files
+**/bin/
+**/obj/
+*.dll
+*.exe
+*.pdb
+*.nupkg
+*.vs
+
+# Compiled python files
+__pycache__/
+
+# Compiled java files
+*.class
+
+# Compiled PHP files
+*.php
+
+
+.idea/
+.vscode/
+**/.DS_Store
+**/*.log
+**/*.tmp
+**/*.temp
+**/*.dll
+**/*.exe
+**/*.pdb
+**/*.nupkg
+**/*.vs
+**/*.class
+**/*.php
+*/bin/
+*/obj/
