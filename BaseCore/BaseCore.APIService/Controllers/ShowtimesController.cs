@@ -81,16 +81,56 @@ namespace BaseCore.APIService.Controllers
             var hallTypeIds = results.Select(x => x.hall.HallTypeId).Distinct().ToList();
             var prices = await _context.CinemaTicketPrices
                 .AsNoTracking()
-                .Where(p => cinemaIds.Contains(p.CinemaId) && hallTypeIds.Contains(p.HallTypeId) && p.SeatTypeId == 1)
+                .Where(p => cinemaIds.Contains(p.CinemaId) && hallTypeIds.Contains(p.HallTypeId))
                 .ToListAsync();
+
+            // Pre-fetch seat counts per hall
+            var hallIds = results.Select(x => x.hall.HallId).Distinct().ToList();
+            var seatCountsByHall = await _context.CinemaSeats
+                .AsNoTracking()
+                .Where(s => hallIds.Contains(s.HallId) && s.IsActive)
+                .GroupBy(s => s.HallId)
+                .Select(g => new { HallId = g.Key, Total = g.Count() })
+                .ToListAsync();
+            var seatCountDict = seatCountsByHall.ToDictionary(x => x.HallId, x => x.Total);
+
+            // Pre-fetch booked seat counts per showtime
+            var showtimeIds = results.Select(x => x.showtime.ShowtimeId).Distinct().ToList();
+            var bookedCountsByShowtime = await _context.CinemaTickets
+                .Join(_context.CinemaBookings.Where(b => b.Status != "cancelled"),
+                    t => t.BookingId, b => b.BookingId, (t, b) => new { t.SeatId, b.ShowtimeId })
+                .Where(x => showtimeIds.Contains(x.ShowtimeId))
+                .GroupBy(x => x.ShowtimeId)
+                .Select(g => new { ShowtimeId = g.Key, Count = g.Count() })
+                .ToListAsync();
+            var bookedDict = bookedCountsByShowtime.ToDictionary(x => x.ShowtimeId, x => x.Count);
+
+            // Pre-fetch locked seat counts per showtime
+            var lockedCountsByShowtime = await _context.CinemaSeatLocks
+                .Where(x => showtimeIds.Contains(x.ShowtimeId) && x.ExpiresAt > DateTime.UtcNow)
+                .GroupBy(x => x.ShowtimeId)
+                .Select(g => new { ShowtimeId = g.Key, Count = g.Count() })
+                .ToListAsync();
+            var lockedDict = lockedCountsByShowtime.ToDictionary(x => x.ShowtimeId, x => x.Count);
 
             // Map to include calculated DayTypeId and normalized properties for the frontend
             var response = results.Select(x =>
             {
                 var dId = (x.showtime.StartTime.DayOfWeek == DayOfWeek.Saturday || x.showtime.StartTime.DayOfWeek == DayOfWeek.Sunday) ? 2 : 1;
-                var basePrice = prices.FirstOrDefault(p => p.CinemaId == x.cinema.CinemaId
+                var matchingPrices = prices.Where(p => p.CinemaId == x.cinema.CinemaId
                                                  && p.HallTypeId == x.hall.HallTypeId
-                                                 && p.DayTypeId == (byte)dId)?.BasePrice ?? 0;
+                                                 && p.DayTypeId == (byte)dId);
+                
+                var basePrice = matchingPrices.FirstOrDefault(p => p.SeatTypeId == 1)?.BasePrice 
+                                ?? matchingPrices.FirstOrDefault()?.BasePrice 
+                                ?? prices.FirstOrDefault(p => p.CinemaId == x.cinema.CinemaId && p.DayTypeId == (byte)dId)?.BasePrice
+                                ?? prices.FirstOrDefault(p => p.CinemaId == x.cinema.CinemaId)?.BasePrice
+                                ?? 0;
+
+                var totalSeats = seatCountDict.GetValueOrDefault(x.hall.HallId, 0);
+                var bookedSeats = bookedDict.GetValueOrDefault(x.showtime.ShowtimeId, 0);
+                var lockedSeats = lockedDict.GetValueOrDefault(x.showtime.ShowtimeId, 0);
+                var availableSeats = Math.Max(0, totalSeats - bookedSeats - lockedSeats);
 
                 return new
                 {
@@ -105,7 +145,9 @@ namespace BaseCore.APIService.Controllers
                         languageType = x.showtime.LanguageType,
                         isSpecial = x.showtime.IsSpecial,
                         status = x.showtime.Status,
-                        basePrice = basePrice
+                        basePrice = basePrice,
+                        availableSeats = availableSeats,
+                        totalSeats = totalSeats
                     },
                     hall = new
                     {
@@ -119,6 +161,7 @@ namespace BaseCore.APIService.Controllers
                     cinema = new
                     {
                         id = x.cinema.CinemaId,
+                        cinemaId = x.cinema.CinemaId,
                         name = x.cinema.CinemaName,
                         address = x.cinema.Address
                     },
@@ -126,7 +169,7 @@ namespace BaseCore.APIService.Controllers
                     {
                         id = x.movie.MovieId,
                         title = x.movie.Title,
-                        durationMin = x.movie.DurationMins,
+                        durationMins = x.movie.DurationMins,
                         posterUrl = x.movie.PosterUrl
                     },
                     hallType = new

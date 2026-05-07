@@ -27,15 +27,11 @@ export default function SeatSelect() {
   // Map seat info with showtime seat status
   const seatMap = useMemo(() => {
     const map = {};
-    showtimeSeats.forEach(ss => {
-      map[ss.seat.seatId] = {
-        ...ss.seat,
-        status: ss.status,
-        finalPrice: 85000,
-      };
+    showtimeSeats.forEach(s => {
+      map[s.id] = s;
     });
     return map;
-  }, [showtimeSeats, showtime]);
+  }, [showtimeSeats]);
 
   // Group by rows
   const rows = useMemo(() => {

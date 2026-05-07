@@ -43,107 +43,91 @@ namespace BaseCore.APIService.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateBookingDto dto)
         {
-            try
+            if (!await _context.CinemaUsers.AnyAsync(x => x.UserId == dto.UserId && x.IsActive))
             {
-                if (!await _context.CinemaUsers.AnyAsync(x => x.UserId == dto.UserId && x.IsActive))
-                {
-                    return BadRequest(new { message = "User not found" });
-                }
-
-                var showtime = await _context.CinemaShowtimes.FindAsync(dto.ShowtimeId);
-                if (showtime == null)
-                {
-                    return NotFound(new { message = "Showtime not found" });
-                }
-
-                var seatIds = dto.Seats.Select(x => x.SeatId).Distinct().ToList();
-                var seats = await _context.CinemaSeats.Where(x => seatIds.Contains(x.SeatId) && x.HallId == showtime.HallId).ToListAsync();
-                if (seats.Count != seatIds.Count)
-                {
-                    return BadRequest(new { message = "Some seats were not found" });
-                }
-
-                var unavailableSeatIds = await _context.CinemaTickets
-                    .Join(_context.CinemaBookings.Where(x => x.ShowtimeId == dto.ShowtimeId && x.Status != "cancelled"), t => t.BookingId, b => b.BookingId, (t, b) => t.SeatId)
-                    .Where(seatId => seatIds.Contains(seatId))
-                    .ToListAsync();
-                if (unavailableSeatIds.Count > 0)
-                {
-                    return BadRequest(new { message = "Some seats are already booked", seatIds = unavailableSeatIds });
-                }
-
-                var ticketTotal = dto.Seats.Sum(x => x.Price);
-                var itemIds = dto.Concessions.Select(x => x.ItemId).Distinct().ToList();
-                var items = itemIds.Count > 0
-                    ? await _context.CinemaConcessionItems.Where(x => itemIds.Contains(x.ItemId)).ToDictionaryAsync(x => x.ItemId)
-                    : new Dictionary<int, CinemaConcessionItem>();
-                var concessionTotal = dto.Concessions.Sum(x => items.TryGetValue(x.ItemId, out var item) ? item.Price * x.Quantity : 0);
-                var totalAmount = ticketTotal + concessionTotal;
-
-                var booking = new CinemaBooking
-                {
-                    UserId = dto.UserId,
-                    ShowtimeId = dto.ShowtimeId,
-                    BookingCode = string.IsNullOrWhiteSpace(dto.BookingCode) ? $"BT{DateTime.UtcNow:yyyyMMddHHmmssfff}" : dto.BookingCode,
-                    TotalAmount = totalAmount,
-                    DiscountAmount = dto.DiscountAmount,
-                    FinalAmount = Math.Max(0, totalAmount - dto.DiscountAmount),
-                    Status = "pending",
-                    BookingChannel = dto.BookingChannel ?? "web",
-                    CreatedAt = DateTime.UtcNow,
-                    ExpiresAt = DateTime.UtcNow.AddMinutes(10),
-                    Notes = dto.Notes
-                };
-
-                _context.CinemaBookings.Add(booking);
-                await _context.SaveChangesAsync();
-
-                var seatLookup = seats.ToDictionary(x => x.SeatId);
-                foreach (var requestedSeat in dto.Seats)
-                {
-                    if (!seatLookup.TryGetValue(requestedSeat.SeatId, out var seat))
-                        continue;
-
-                    _context.CinemaTickets.Add(new CinemaTicket
-                    {
-                        BookingId = booking.BookingId,
-                        SeatId = seat.SeatId,
-                        SeatTypeId = seat.SeatTypeId,
-                        Price = requestedSeat.Price,
-                        QrCode = string.IsNullOrWhiteSpace(requestedSeat.QrCode)
-                            ? Guid.NewGuid().ToString("N")
-                            : requestedSeat.QrCode
-                    });
-                }
-
-                foreach (var requestedItem in dto.Concessions)
-                {
-                    if (!items.TryGetValue(requestedItem.ItemId, out var item))
-                        continue;
-
-                    _context.CinemaBookingConcessions.Add(new CinemaBookingConcession
-                    {
-                        BookingId = booking.BookingId,
-                        ItemId = item.ItemId,
-                        Quantity = requestedItem.Quantity,
-                        UnitPrice = item.Price
-                    });
-                }
-
-                await _context.SaveChangesAsync();
-                return CreatedAtAction(nameof(GetById), new { id = booking.BookingId }, booking);
+                return BadRequest(new { message = "User not found" });
             }
-            catch (DbUpdateException dbEx)
+
+            var showtime = await _context.CinemaShowtimes.FindAsync(dto.ShowtimeId);
+            if (showtime == null)
             {
-                var innerMsg = dbEx.InnerException?.Message ?? dbEx.Message;
-                Console.WriteLine($"[BookingsController] DB Error: {innerMsg}");
-                return StatusCode(500, new { message = $"Database error: {innerMsg}" });
+                return NotFound(new { message = "Showtime not found" });
             }
-            catch (Exception ex)
+
+            var seats = await _context.CinemaSeats.Where(x => dto.SeatIds.Contains(x.SeatId) && x.HallId == showtime.HallId).ToListAsync();
+            if (seats.Count != dto.SeatIds.Distinct().Count())
             {
-                Console.WriteLine($"[BookingsController] Error: {ex}");
-                return StatusCode(500, new { message = ex.Message });
+                return BadRequest(new { message = "Some seats were not found" });
             }
+
+            var unavailableSeatIds = await _context.CinemaTickets
+                .Join(_context.CinemaBookings.Where(x => x.ShowtimeId == dto.ShowtimeId && x.Status != "cancelled"), t => t.BookingId, b => b.BookingId, (t, b) => t.SeatId)
+                .Where(seatId => dto.SeatIds.Contains(seatId))
+                .ToListAsync();
+            if (unavailableSeatIds.Count > 0)
+            {
+                return BadRequest(new { message = "Some seats are already booked", seatIds = unavailableSeatIds });
+            }
+
+            var ticketTotal = dto.Seats.Sum(x => x.Price);
+            var itemIds = dto.Concessions.Select(x => x.ItemId).Distinct().ToList();
+            var items = await _context.CinemaConcessionItems.Where(x => itemIds.Contains(x.ItemId)).ToDictionaryAsync(x => x.ItemId);
+            var concessionTotal = dto.Concessions.Sum(x => items.TryGetValue(x.ItemId, out var item) ? item.Price * x.Quantity : 0);
+            var totalAmount = ticketTotal + concessionTotal;
+
+            var booking = new CinemaBooking
+            {
+                UserId = dto.UserId,
+                ShowtimeId = dto.ShowtimeId,
+                BookingCode = string.IsNullOrWhiteSpace(dto.BookingCode) ? $"BT{DateTime.UtcNow:yyyyMMddHHmmssfff}" : dto.BookingCode,
+                TotalAmount = totalAmount,
+                DiscountAmount = dto.DiscountAmount,
+                FinalAmount = Math.Max(0, totalAmount - dto.DiscountAmount),
+                Status = "pending",
+                BookingChannel = dto.BookingChannel ?? "web",
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddMinutes(10),
+                Notes = dto.Notes
+            };
+
+            _context.CinemaBookings.Add(booking);
+            await _context.SaveChangesAsync();
+
+            var seatLookup = seats.ToDictionary(x => x.SeatId);
+            foreach (var requestedSeat in dto.Seats)
+            {
+                var seat = seatLookup[requestedSeat.SeatId];
+                _context.CinemaTickets.Add(new CinemaTicket
+                {
+                    BookingId = booking.BookingId,
+                    SeatId = seat.SeatId,
+                    SeatTypeId = seat.SeatTypeId,
+                    Price = requestedSeat.Price,
+                    QrCode = string.IsNullOrWhiteSpace(requestedSeat.QrCode)
+                        ? Guid.NewGuid().ToString("N")
+                        : requestedSeat.QrCode
+                });
+            }
+
+            foreach (var requestedItem in dto.Concessions)
+            {
+                if (!items.TryGetValue(requestedItem.ItemId, out var item))
+                {
+                    continue;
+                }
+
+                _context.CinemaBookingConcessions.Add(new CinemaBookingConcession
+                {
+                    BookingId = booking.BookingId,
+                    ItemId = item.ItemId,
+                    Quantity = requestedItem.Quantity,
+                    UnitPrice = item.Price,
+                    Subtotal = item.Price * requestedItem.Quantity
+                });
+            }
+
+            await _context.SaveChangesAsync();
+            return CreatedAtAction(nameof(GetById), new { id = booking.BookingId }, booking);
         }
 
         [HttpPost("{id:int}/payments")]

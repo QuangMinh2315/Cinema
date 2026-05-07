@@ -52,7 +52,7 @@
 .stepper__item--active .stepper__circle {
   background: var(--primary);
   border-color: var(--primary);
-  color: #000;
+  color: #fff;
   box-shadow: var(--shadow-glow);
   transform: scale(1.1);
 }
@@ -96,14 +96,17 @@
     padding: 1rem 0;
     margin-bottom: 1rem;
   }
+
   .stepper__track {
     min-width: 600px;
   }
+
   .stepper__circle {
     width: 40px;
     height: 40px;
     font-size: 1rem;
   }
+
   .stepper__line {
     margin-top: 20px;
   }

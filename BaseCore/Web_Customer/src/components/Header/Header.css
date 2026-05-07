@@ -162,7 +162,7 @@
   }
 
   .header__nav--open {
-    transform: translateY(2);
+    transform: translateY(0);
   }
 
   .header__nav-link {
@@ -220,3 +220,210 @@
   background: #218bee;
   transform: translateY(-1px);
 }
+
+/* Header User Profile */
+.header__user {
+  position: relative;
+}
+
+.header__user-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  transition: var(--transition-normal);
+  color: var(--text-primary);
+}
+
+.header__user-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--border-light);
+}
+
+.header__user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary);
+}
+
+.header__user-initials {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.header__user-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.header__user-chevron {
+  color: var(--text-secondary);
+  transition: transform var(--transition-normal);
+}
+
+.header__user-chevron--open {
+  transform: rotate(180deg);
+}
+
+/* User Dropdown */
+.header__dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 300px;
+  background: var(--bg-secondary);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  z-index: 100;
+  animation: dropdownSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdownSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.header__dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.header__dropdown-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid var(--border-color);
+}
+
+.header__dropdown-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header__dropdown-avatar span {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.header__dropdown-name {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.header__dropdown-email {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin: 2px 0 0;
+}
+
+.header__dropdown-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 8px 12px;
+}
+
+.header__dropdown-stats {
+  display: flex;
+  gap: 8px;
+  padding: 4px 8px;
+}
+
+.header__dropdown-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 10px;
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  gap: 4px;
+}
+
+.header__dropdown-stat span:last-child {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.header__dropdown-stat-icon {
+  font-size: 1.1rem;
+}
+
+.header__dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: var(--transition-fast);
+}
+
+.header__dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+
+.header__dropdown-item span {
+  font-size: 1.1rem;
+  width: 24px;
+}
+
+.header__dropdown-item--danger {
+  color: var(--accent-red);
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+
+.header__dropdown-item--danger:hover {
+  background: rgba(231, 76, 60, 0.1);
+  color: #ff5e5e;
+}
+
+@media (max-width: 768px) {
+  .header__dropdown {
+    position: fixed;
+    top: 80px;
+    left: 20px;
+    right: 20px;
+    width: auto;
+  }
+}

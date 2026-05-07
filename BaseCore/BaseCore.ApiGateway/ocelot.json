@@ -347,7 +347,7 @@
       "DownstreamHostAndPorts": [
         {
           "Host": "localhost",
-          "Port": 5005
+          "Port": 5001
         }
       ],
       "UpstreamPathTemplate": "/api/promotions/{everything}",
@@ -365,7 +365,7 @@
       "DownstreamHostAndPorts": [
         {
           "Host": "localhost",
-          "Port": 5005
+          "Port": 5001
         }
       ],
       "UpstreamPathTemplate": "/api/promotions",

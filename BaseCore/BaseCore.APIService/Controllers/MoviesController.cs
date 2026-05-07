@@ -22,14 +22,14 @@ namespace BaseCore.APIService.Controllers
             if (string.IsNullOrWhiteSpace(status)) return null;
             return status.ToLowerInvariant() switch
             {
-                "now_showing" or "nowshowing" => "NowShowing",
-                "coming_soon" or "comingsoon" => "ComingSoon",
+                "now_showing" or "nowshowing" or "nowshowing" => "now_showing",
+                "coming_soon" or "comingsoon" or "comingsoon" => "coming_soon",
                 _ => status  // pass through as-is for any other value
             };
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] string? keyword, [FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 12)
+        public async Task<IActionResult> GetAll([FromQuery] string? keyword, [FromQuery] string? status, [FromQuery] int? cinemaId, [FromQuery] int page = 1, [FromQuery] int pageSize = 12)
         {
             var query = _context.CinemaMovies.AsNoTracking();
 
@@ -44,6 +44,17 @@ namespace BaseCore.APIService.Controllers
                 query = query.Where(x => x.Status == normalizedStatus);
             }
 
+            if (cinemaId.HasValue)
+            {
+                var movieIds = _context.CinemaShowtimes
+                    .Join(_context.CinemaHalls, s => s.HallId, h => h.HallId, (s, h) => new { s.MovieId, h.CinemaId })
+                    .Where(x => x.CinemaId == cinemaId.Value)
+                    .Select(x => x.MovieId)
+                    .Distinct();
+                
+                query = query.Where(m => movieIds.Contains(m.MovieId));
+            }
+
             var totalCount = await query.CountAsync();
             var items = await query
                 .OrderByDescending(x => x.ReleaseDate)
@@ -55,9 +66,11 @@ namespace BaseCore.APIService.Controllers
                     movieId = x.MovieId,
                     title = x.Title,
                     titleEn = x.TitleEn,
-                    durationMin = x.DurationMins,
+                    durationMins = x.DurationMins,
                     releaseDate = x.ReleaseDate,
                     posterUrl = x.PosterUrl,
+                    bannerUrl = x.BannerUrl,
+                    trailerUrl = x.TrailerUrl,
                     imdbRating = x.ImdbRating,
                     status = x.Status
                 })

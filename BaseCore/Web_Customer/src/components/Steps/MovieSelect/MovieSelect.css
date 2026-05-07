@@ -46,7 +46,7 @@
 
 .movie-select__tab--active {
   background: var(--primary);
-  color: #000;
+  color: #fff;
   border-color: var(--primary);
 }
 
@@ -203,6 +203,7 @@
   margin-bottom: 6px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.3;
@@ -237,11 +238,23 @@
   margin-top: 1rem;
 }
 
+.movie-card__showtime-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(46, 204, 113, 0.12);
+  color: var(--accent-green);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
 @media (max-width: 640px) {
   .movie-select__grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem;
   }
+
   .movie-select__filters {
     flex-direction: column;
     align-items: stretch;

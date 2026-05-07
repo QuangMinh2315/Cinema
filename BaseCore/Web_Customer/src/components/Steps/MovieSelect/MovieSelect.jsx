@@ -11,11 +11,15 @@ export default function MovieSelect() {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    movieApi.getAll({ status: filter, pageSize: 50 })
+    const params = { status: filter, pageSize: 50 };
+    if (cinema?.cinemaId) {
+      params.cinemaId = cinema.cinemaId;
+    }
+    movieApi.getAll(params)
       .then(data => setMovies(data.items || []))
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, [filter]);
+  }, [filter, cinema]);
 
   const filtered = movies.filter(m =>
     !search || m.title.toLowerCase().includes(search.toLowerCase())

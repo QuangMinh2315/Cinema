@@ -61,12 +61,12 @@ export const cinemaApi = {
   getSeats: (hallId) => request(`/cinemas/halls/${hallId}/seats`),
 };
 
-// ===== Movies =====
 export const movieApi = {
   getAll: (params = {}) => {
     const qs = new URLSearchParams();
     if (params.keyword) qs.set('keyword', params.keyword);
     if (params.status) qs.set('status', params.status);
+    if (params.cinemaId) qs.set('cinemaId', params.cinemaId);
     if (params.page) qs.set('page', params.page);
     if (params.pageSize) qs.set('pageSize', params.pageSize);
     return request(`/movies?${qs.toString()}`);

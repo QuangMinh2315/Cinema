@@ -23,8 +23,9 @@ export default function Header() {
 
   const navLinks = [
     { path: '/', label: 'Trang chủ' },
-    { path: '/booking', label: 'Đặt vé' },
+    { path: '/bookings', label: 'Đặt vé' },
     { path: '/movies', label: 'Phim' },
+    { path: '/cinemas', label: 'Rạp phim' },
     { path: '/promotions', label: 'Khuyến mãi' },
   ];
 

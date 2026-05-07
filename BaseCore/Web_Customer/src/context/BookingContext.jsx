@@ -3,7 +3,8 @@ import { createContext, useContext, useReducer, useCallback } from 'react';
 const BookingContext = createContext(null);
 
 const initialState = {
-  step: 1, // 1: Cinema, 2: Movie, 3: Showtime, 4: Seats, 5: Food, 6: Invoice
+  step: 1, // 1-6 depending on flow
+  bookingFlow: 'cinema_first', // 'cinema_first' | 'movie_first'
   cinema: null,
   movie: null,
   showDate: null,
@@ -24,6 +25,8 @@ function bookingReducer(state, action) {
   switch (action.type) {
     case 'SET_STEP':
       return { ...state, step: action.payload };
+    case 'SET_BOOKING_FLOW':
+      return { ...initialState, bookingFlow: action.payload };
     case 'SELECT_CINEMA':
       return {
         ...state,
@@ -42,6 +45,32 @@ function bookingReducer(state, action) {
       return {
         ...state,
         movie: action.payload,
+        step: 3,
+        showDate: null,
+        showtime: null,
+        hall: null,
+        selectedSeats: [],
+      };
+    // Movie-first flow: select movie first (step 1 → step 2)
+    case 'SELECT_MOVIE_FIRST':
+      return {
+        ...state,
+        movie: action.payload,
+        step: 2,
+        cinema: null,
+        showDate: null,
+        showtime: null,
+        hall: null,
+        selectedSeats: [],
+        selectedProducts: [],
+        voucher: null,
+        voucherCode: '',
+      };
+    // Movie-first flow: select cinema after movie (step 2 → step 3)
+    case 'SELECT_CINEMA_FOR_MOVIE':
+      return {
+        ...state,
+        cinema: action.payload,
         step: 3,
         showDate: null,
         showtime: null,
@@ -108,8 +137,11 @@ function bookingReducer(state, action) {
 export function BookingProvider({ children }) {
   const [state, dispatch] = useReducer(bookingReducer, initialState);
 
+  const setBookingFlow = useCallback((flow) => dispatch({ type: 'SET_BOOKING_FLOW', payload: flow }), []);
   const selectCinema = useCallback((cinema) => dispatch({ type: 'SELECT_CINEMA', payload: cinema }), []);
   const selectMovie = useCallback((movie) => dispatch({ type: 'SELECT_MOVIE', payload: movie }), []);
+  const selectMovieFirst = useCallback((movie) => dispatch({ type: 'SELECT_MOVIE_FIRST', payload: movie }), []);
+  const selectCinemaForMovie = useCallback((cinema) => dispatch({ type: 'SELECT_CINEMA_FOR_MOVIE', payload: cinema }), []);
   const selectShowDate = useCallback((date) => dispatch({ type: 'SELECT_SHOWDATE', payload: date }), []);
   const selectShowtime = useCallback((showtime, hall) => dispatch({ type: 'SELECT_SHOWTIME', payload: { showtime, hall } }), []);
   const toggleSeat = useCallback((seat) => dispatch({ type: 'TOGGLE_SEAT', payload: seat }), []);
@@ -126,8 +158,11 @@ export function BookingProvider({ children }) {
     <BookingContext.Provider
       value={{
         ...state,
+        setBookingFlow,
         selectCinema,
         selectMovie,
+        selectMovieFirst,
+        selectCinemaForMovie,
         selectShowDate,
         selectShowtime,
         toggleSeat,

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { movieApi, promotionApi } from '../../services/api';
+import MovieCard from '../../components/MovieCard/MovieCard';
 import './HomePage.css';
 
 export default function HomePage() {
@@ -66,7 +67,7 @@ export default function HomePage() {
                   <p className="hero__synopsis">{heroMovie.synopsis.substring(0, 200)}...</p>
                 )}
                 <div className="hero__actions">
-                  <Link to="/booking" className="hero__btn hero__btn--primary">
+                  <Link to={`/bookings?flow=movie_first&movieId=${heroMovie.id || heroMovie.movieId}`} className="hero__btn hero__btn--primary">
                     🎟️ Đặt vé ngay
                   </Link>
                   {heroMovie.trailerUrl && (
@@ -90,7 +91,7 @@ export default function HomePage() {
               <div className="hero__info">
                 <h1 className="hero__title">Chào mừng đến CineVerse</h1>
                 <p className="hero__synopsis">Hệ thống đặt vé xem phim trực tuyến hàng đầu Việt Nam</p>
-                <Link to="/booking" className="hero__btn hero__btn--primary">
+                <Link to="/bookings" className="hero__btn hero__btn--primary">
                   🎟️ Đặt vé ngay
                 </Link>
               </div>
@@ -114,7 +115,7 @@ export default function HomePage() {
 
       {/* Quick Booking */}
       <section className="home-quick container" id="quick-booking">
-        <Link to="/booking" className="home-quick__card">
+        <Link to="/bookings" className="home-quick__card">
           <div className="home-quick__icon">🏛️</div>
           <div>
             <h3>Đặt vé theo rạp</h3>
@@ -122,11 +123,11 @@ export default function HomePage() {
           </div>
           <span className="home-quick__arrow">→</span>
         </Link>
-        <Link to="/movies" className="home-quick__card">
+        <Link to="/bookings?flow=movie_first" className="home-quick__card">
           <div className="home-quick__icon">🎬</div>
           <div>
-            <h3>Xem phim đang chiếu</h3>
-            <p>Khám phá phim hot nhất</p>
+            <h3>Đặt vé theo phim</h3>
+            <p>Chọn phim trước, tìm rạp sau</p>
           </div>
           <span className="home-quick__arrow">→</span>
         </Link>
@@ -221,35 +222,4 @@ export default function HomePage() {
   );
 }
 
-function MovieCard({ movie }) {
-  const formatDate = (d) => {
-    if (!d) return '';
-    return new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
-  };
 
-  return (
-    <Link to="/booking" className="home-movie-card" id={`home-movie-${movie.id}`}>
-      <div className="home-movie-card__poster">
-        {movie.posterUrl ? (
-          <img src={movie.posterUrl} alt={movie.title} loading="lazy" />
-        ) : (
-          <div className="home-movie-card__placeholder">🎬</div>
-        )}
-        {movie.ageRating && <span className="home-movie-card__rated">{movie.ageRating}</span>}
-        {movie.imdbRating && (
-          <span className="home-movie-card__rating">⭐ {Number(movie.imdbRating).toFixed(1)}</span>
-        )}
-        <div className="home-movie-card__overlay">
-          <span className="home-movie-card__book-btn">🎟️ Đặt vé</span>
-        </div>
-      </div>
-      <div className="home-movie-card__info">
-        <h3 className="home-movie-card__title">{movie.title}</h3>
-        <div className="home-movie-card__meta">
-          <span>⏱ {movie.durationMins}p</span>
-          {movie.releaseDate && <span>📅 {formatDate(movie.releaseDate)}</span>}
-        </div>
-      </div>
-    </Link>
-  );
-}

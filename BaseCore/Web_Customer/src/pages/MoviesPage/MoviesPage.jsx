@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { movieApi, lookupApi } from '../../services/api';
+import MovieCard from '../../components/MovieCard/MovieCard';
 import './MoviesPage.css';
 
 export default function MoviesPage() {
@@ -83,29 +84,8 @@ export default function MoviesPage() {
           <>
             <div className="movies-page__grid">
               {movies.map(movie => (
-                <div key={movie.movieId} className="mp-movie-card" id={`mp-movie-${movie.movieId}`}>
-                  <div className="mp-movie-card__poster" onClick={() => setSelectedMovie(movie)}>
-                    {movie.posterUrl ? (
-                      <img src={movie.posterUrl} alt={movie.title} loading="lazy" />
-                    ) : (
-                      <div className="mp-movie-card__placeholder">🎬</div>
-                    )}
-                    {movie.ageRating && <span className="mp-movie-card__rated">{movie.ageRating}</span>}
-                    {movie.imdbRating && (
-                      <span className="mp-movie-card__rating">⭐ {Number(movie.imdbRating).toFixed(1)}</span>
-                    )}
-                    <div className="mp-movie-card__overlay">
-                      <span className="mp-movie-card__detail-btn">Chi tiết</span>
-                    </div>
-                  </div>
-                  <div className="mp-movie-card__body">
-                    <h3 className="mp-movie-card__title">{movie.title}</h3>
-                    <div className="mp-movie-card__meta">
-                      <span>⏱ {movie.durationMins} phút</span>
-                      {movie.releaseDate && <span>📅 {formatDate(movie.releaseDate)}</span>}
-                    </div>
-                    <Link to="/booking" className="mp-movie-card__book">🎟️ Đặt vé</Link>
-                  </div>
+                <div key={movie.movieId} onClick={() => setSelectedMovie(movie)}>
+                  <MovieCard movie={movie} />
                 </div>
               ))}
             </div>
@@ -177,7 +157,7 @@ export default function MoviesPage() {
                   )}
 
                   <div className="movie-modal__actions">
-                    <Link to="/booking" className="movie-modal__book-btn" onClick={() => setSelectedMovie(null)}>🎟️ Đặt vé ngay</Link>
+                    <Link to={`/bookings?flow=movie_first&movieId=${selectedMovie.movieId}`} className="movie-modal__book-btn" onClick={() => setSelectedMovie(null)}>🎟️ Đặt vé ngay</Link>
                     {selectedMovie.trailerUrl && (
                       <a href={selectedMovie.trailerUrl} target="_blank" rel="noopener noreferrer" className="movie-modal__trailer-btn">▶ Xem trailer</a>
                     )}
