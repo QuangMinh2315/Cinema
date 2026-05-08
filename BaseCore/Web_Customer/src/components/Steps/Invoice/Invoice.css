@@ -388,17 +388,60 @@
 }
 
 .invoice-success__qr-placeholder {
-  width: 100px;
-  height: 100px;
+  width: auto;
+  min-width: 300px;
+  height: auto;
+  min-height: 300px;
+  padding: 20px;
   border: 2px dashed var(--border-light);
   border-radius: var(--radius-md);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  color: var(--text-muted);
-  font-size: 2rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.invoice-success__qr-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.invoice-success__qr-img {
+  width: 250px;
+  height: 250px;
+  border-radius: var(--radius-md);
+  background: white;
+  padding: 10px;
+}
+
+.invoice-success__bank-info {
+  text-align: left;
+  width: 100%;
+  padding: 15px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+}
+
+.invoice-success__bank-info p {
+  margin: 5px 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.invoice-success__bank-info strong {
+  color: var(--text-gray);
+  font-weight: 500;
+}
+
+.invoice-success__pay-method-name {
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: var(--primary);
+  font-size: 1.5rem;
 }
 
 .invoice-success__qr-placeholder small {
@@ -419,6 +462,11 @@
   background: var(--primary-light);
   box-shadow: var(--shadow-glow);
   transform: translateY(-2px);
+}
+
+.invoice__sidebar {
+  position: sticky;
+  top: 90px;
 }
 
 @media (max-width: 900px) {

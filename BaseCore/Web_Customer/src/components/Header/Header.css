@@ -30,7 +30,12 @@
 }
 
 .header__logo-icon {
-  font-size: 1.8rem;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  padding: 3px;
+  background-color: var(--primary);
+  
 }
 
 .header__logo-accent {
@@ -60,7 +65,7 @@
 }
 
 .header__nav-link--active {
-  padding: 10px 18px  ;
+  padding: 10px 18px;
   color: var(--primary);
   background: rgba(245, 24, 24, 0.1);
 }
@@ -180,7 +185,8 @@
     display: none;
   }
 }
-.header__auth-login{
+
+.header__auth-login {
   display: inline-flex;
   padding: 11px 0px;
   text-align: center;
@@ -195,7 +201,8 @@
   box-shadow: var(--shadow-glow);
   width: 100px;
 }
-.header__auth-register{
+
+.header__auth-register {
   display: inline-flex;
   padding: 11px 0px;
   text-align: center;
@@ -212,10 +219,11 @@
   background-color: #2140ee;
 }
 
-.header__auth-login:hover{
+.header__auth-login:hover {
   background: var(--primary-light);
   transform: translateY(-1px);
 }
+
 .header__auth-register:hover {
   background: #218bee;
   transform: translateY(-1px);
@@ -300,6 +308,7 @@
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -426,4 +435,4 @@
     right: 20px;
     width: auto;
   }
-}
+}

@@ -48,7 +48,9 @@ class AuthController extends Controller
                 $user->update([
                     'provider_id' => $googleUser->id,
                     'provider' => 'google',
+                    'full_name' => $googleUser->name, // Update name too
                     'avatar_url' => $googleUser->avatar,
+                    'avatar' => $googleUser->avatar, // Save to both columns
                 ]);
             } else {
                 $user = User::create([
@@ -57,6 +59,7 @@ class AuthController extends Controller
                     'provider_id' => $googleUser->id,
                     'provider' => 'google',
                     'avatar_url' => $googleUser->avatar,
+                    'avatar' => $googleUser->avatar,
                     'role_id' => 3, // Default to customer
                     'password_hash' => Hash::make(Str::random(24)),
                 ]);
@@ -110,7 +113,9 @@ class AuthController extends Controller
                 $user->update([
                     'provider_id' => $facebookUser->id,
                     'provider' => 'facebook',
+                    'full_name' => $facebookUser->name, // Update name too
                     'avatar_url' => $facebookUser->avatar,
+                    'avatar' => $facebookUser->avatar, // Save to both columns
                 ]);
             } else {
                 $user = User::create([
@@ -119,6 +124,7 @@ class AuthController extends Controller
                     'provider_id' => $facebookUser->id,
                     'provider' => 'facebook',
                     'avatar_url' => $facebookUser->avatar,
+                    'avatar' => $facebookUser->avatar,
                     'role_id' => 3, // Default to customer
                     'password_hash' => Hash::make(Str::random(24)),
                 ]);

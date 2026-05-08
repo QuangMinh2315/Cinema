@@ -3,6 +3,7 @@ import { bookingApi } from '../../../services/api';
 import { useBooking } from '../../../context/BookingContext';
 import { useAuth } from '../../../context/AuthContext';
 import './Invoice.css';
+import { generateQrCodeUrl, BANK_ID, ACCOUNT_NO, ACCOUNT_NAME } from '../../../staticThing';
 
 export default function Invoice() {
   const {
@@ -25,6 +26,8 @@ export default function Invoice() {
       // Use authenticated user ID, fallback to 1 for demo/guest mode
       const userId = user?.userId ?? user?.UserId ?? 1;
       const stId = showtime?.showtimeId ?? showtime?.ShowtimeId;
+      const cinemaId = cinema?.cinemaId ?? cinema?.CinemaId;
+      const hallId = hall?.hallId ?? hall?.HallId;
 
       if (!stId) {
         setError('Thiếu thông tin suất chiếu. Vui lòng quay lại chọn suất chiếu.');
@@ -37,10 +40,16 @@ export default function Invoice() {
         setProcessing(false);
         return;
       }
-
+      if (!cinemaId || !hallId) {
+        setError('Thiếu thông tin rạp hoặc phòng chiếu. Vui lòng quay lại chọn rạp hoặc phòng chiếu.');
+        setProcessing(false);
+        return;
+      }
       // Build booking payload matching CreateBookingDto exactly
       const bookingData = {
         userId: userId,
+        cinemaId: cinemaId,
+        hallId: hallId,
         showtimeId: stId,
         seats: selectedSeats.map(s => ({
           seatId: s.seatId,
@@ -65,10 +74,12 @@ export default function Invoice() {
       // Add payment record (simulate payment success)
       const payMethodId =
         payMethod === 'momo' ? 1
-        : payMethod === 'zalopay' ? 2
-        : payMethod === 'vnpay' ? 3
-        : payMethod === 'visa' ? 4
-        : 5; // atm
+          : payMethod === 'zalopay' ? 2
+            : payMethod === 'vnpay' ? 3
+              : payMethod === 'visa' ? 4
+                : payMethod === 'atm' ? 5
+                  : payMethod === 'qrbank' ? 6
+                    : 1;
 
       const bookingId = createdOrder.bookingId ?? createdOrder.BookingId;
       const payAmount = createdOrder.finalAmount ?? createdOrder.FinalAmount ?? createdOrder.totalAmount ?? createdOrder.TotalAmount ?? totalAmount;
@@ -82,6 +93,7 @@ export default function Invoice() {
       });
 
       console.log('[Booking] Payment added successfully');
+      setOrder({ ...createdOrder, methodId: payMethodId });
       setSuccess(true);
     } catch (err) {
       console.error('[Booking] Error:', err);
@@ -92,16 +104,19 @@ export default function Invoice() {
   };
 
   if (success) {
+    const qrAmount = order?.finalAmount ?? order?.FinalAmount ?? order?.totalAmount ?? order?.TotalAmount ?? totalAmount;
+    const qrCode = order?.bookingCode ?? order?.BookingCode ?? 'BOOKING';
+    const qrUrl = generateQrCodeUrl(qrAmount, qrCode);
     return (
       <div className="invoice-success" id="booking-success">
         <div className="invoice-success__card">
           <div className="invoice-success__icon">✅</div>
           <h2 className="invoice-success__title">Đặt vé thành công!</h2>
-          <p className="invoice-success__subtitle">Cảm ơn bạn đã đặt vé tại CineVerse</p>
+          <p className="invoice-success__subtitle">Cảm ơn bạn đã đặt vé tại CineMiu</p>
 
           <div className="invoice-success__ticket">
             <div className="invoice-success__ticket-header">
-              <span>🎬 CINEVERSE</span>
+              <span>🎬 CINEMIU</span>
               <span className="invoice-success__order-code">{order?.bookingCode}</span>
             </div>
 
@@ -112,28 +127,40 @@ export default function Invoice() {
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Rạp</span>
-                <span>{cinema?.cinemaName} • {hall?.hallName}</span>
+                <span>{(cinema?.name || 'Chưa xác định')} • {(hall?.name || 'Chưa xác định')}</span>
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Suất chiếu</span>
-                <span>{showtime?.startTime?.split('T')[0]} • {showtime?.startTime?.split('T')[1]?.split(':').slice(0, 2).join(':')}</span>
+                <span>{(showtime?.startTime || order?.startTime || order?.StartTime)?.split('T')[0]} • {(showtime?.startTime || order?.startTime || order?.StartTime)?.split('T')[1]?.split(':').slice(0, 2).join(':')}</span>
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Ghế</span>
                 <span className="invoice-success__seat-list">
-                  {selectedSeats.map(s => s.seatCode).join(', ')}
+                  {selectedSeats.length > 0 ? selectedSeats.map(s => s.seatCode).join(', ') : (order?.seatCodes || order?.SeatCodes)}
                 </span>
               </div>
               <div className="invoice-success__ticket-row invoice-success__ticket-total">
                 <span>Tổng thanh toán</span>
-                <strong>{formatPrice(order?.totalAmount || totalAmount)}</strong>
+                <strong>{formatPrice(order?.totalAmount || order?.TotalAmount || order?.finalAmount || order?.FinalAmount || totalAmount)}</strong>
               </div>
             </div>
 
             <div className="invoice-success__ticket-qr">
               <div className="invoice-success__qr-placeholder">
-                <span>📱</span>
-                <small>QR Code</small>
+                {(order?.methodId === 6 || order?.MethodId === 6) ? (
+                  <div className="invoice-success__qr-container">
+                    <img src={qrUrl} alt="QR Code" className="invoice-success__qr-img" />
+                    <div className="invoice-success__bank-info">
+                      <p><strong>Ngân hàng:</strong> {BANK_ID}</p>
+                      <p><strong>STK:</strong> {ACCOUNT_NO}</p>
+                      <p><strong>Chủ tài khoản:</strong> {ACCOUNT_NAME}</p>
+                      <p><strong>Số tiền:</strong> {formatPrice(qrAmount)}</p>
+                      <p><strong>Nội dung:</strong> Đặt vé CineMiu </p>
+                    </div>
+                  </div>
+                ) : (
+                  <span className="invoice-success__pay-method-name">{payMethod.toUpperCase()}</span>
+                )}
               </div>
             </div>
           </div>
@@ -250,6 +277,7 @@ export default function Invoice() {
                   { id: 'vnpay', label: 'VNPay', icon: '🏦', color: '#e21e2c' },
                   { id: 'visa', label: 'Visa / Mastercard', icon: '💳', color: '#1a1f71' },
                   { id: 'atm', label: 'Thẻ ATM nội địa', icon: '🏧', color: '#2ecc71' },
+                  { id: 'qrbank', label: 'Bank QR', icon: '🪙', color: '#1a1f71' },
                 ].map(method => (
                   <button
                     key={method.id}

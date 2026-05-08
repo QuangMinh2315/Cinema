@@ -46,7 +46,7 @@ export default function Header() {
     <header className="header" id="main-header">
       <div className="header__container container">
         <Link to="/" className="header__logo" id="logo-link">
-          <span className="header__logo-icon">🎬</span>
+          <span className="header__logo-icon"><img src="./public/icon.png" alt="logo"></img></span>
           <span className="header__logo-text">
             CINE<span className="header__logo-accent">MIU</span>
           </span>
@@ -127,12 +127,12 @@ export default function Header() {
             </div>
           ) : (
             <div className="header__auth-btns">
-                <Link to="/login" className="header__auth-login " id="login-btn">
-                  Đăng nhập
-                </Link>
-                <Link to="/register" className="header__auth-register" id="register-btn">
-                  Đăng ký
-                </Link>
+              <Link to="/login" className="header__auth-login " id="login-btn">
+                Đăng nhập
+              </Link>
+              <Link to="/register" className="header__auth-register" id="register-btn">
+                Đăng ký
+              </Link>
             </div>
           )}
 

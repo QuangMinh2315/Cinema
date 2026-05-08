@@ -36,7 +36,7 @@ export default function MovieSelect() {
         <div>
           <h2 className="section-title">Chọn phim</h2>
           <p className="movie-select__subtitle">
-            Rạp: <strong>{cinema?.cinemaName}</strong>
+            Rạp: <strong>{cinema?.name}</strong>
           </p>
         </div>
       </div>

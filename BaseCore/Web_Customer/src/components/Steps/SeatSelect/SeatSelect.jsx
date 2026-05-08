@@ -17,8 +17,16 @@ export default function SeatSelect() {
       lookupApi.getAll(),
     ])
       .then(([stData, lookups]) => {
-        setShowtimeSeats(stData.seats || []);
-        setSeatTypes(lookups.seatTypes || []);
+        const seats = stData.seats || [];
+        const types = lookups.seatTypes || [];
+        console.log('[SeatSelect] Total seats:', seats.length);
+        console.log('[SeatSelect] Seat Type Counts:', seats.reduce((acc, s) => {
+          acc[s.seatTypeId] = (acc[s.seatTypeId] || 0) + 1;
+          return acc;
+        }, {}));
+        console.log('[SeatSelect] Seat Type Definitions:', types.map(t => ({ id: t.seatTypeId ?? t.id, name: t.typeName || t.name })));
+        setShowtimeSeats(seats);
+        setSeatTypes(types);
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -47,9 +55,11 @@ export default function SeatSelect() {
   const seatTypeMap = useMemo(() => {
     const map = {};
     seatTypes.forEach(st => {
-      // support both seatTypeId (entity) and id (legacy)
       const key = st.seatTypeId ?? st.id;
-      if (key != null) map[key] = st;
+      if (key != null) {
+        map[key] = st;
+        map[key.toString()] = st;
+      }
     });
     return map;
   }, [seatTypes]);
@@ -72,12 +82,28 @@ export default function SeatSelect() {
   };
 
   const getSeatClass = (seat) => {
-    if (isSelected(seat)) return 'seat--selected';
-    if (seat.status === 'booked' || seat.status === 'locked') return 'seat--booked';
+    const modifiers = [];
+    
+    // Status classes
+    if (isSelected(seat)) modifiers.push('seat--selected');
+    if (seat.status === 'booked' || seat.status === 'locked') {
+      modifiers.push('seat--booked');
+      return modifiers.join(' ');
+    }
+
+    // Type classes
     const type = seatTypeMap[seat.seatTypeId];
-    if (type?.name?.toLowerCase().includes('vip')) return 'seat--vip';
-    if (type?.name?.toLowerCase().includes('couple') || type?.name?.toLowerCase().includes('đôi')) return 'seat--couple';
-    return 'seat--available';
+    const typeName = (type?.typeName || type?.name || '').toLowerCase();
+    
+    if (typeName.includes('vip') || typeName.includes('premium') || typeName.includes('sang') || typeName.includes('deluxe')) {
+      modifiers.push('seat--vip');
+    } else if (typeName.includes('sweetbox') || typeName.includes('couple') || typeName.includes('đôi')) {
+      modifiers.push('seat--couple');
+    } else {
+      modifiers.push('seat--available');
+    }
+
+    return modifiers.join(' ');
   };
 
   const formatPrice = (p) => new Intl.NumberFormat('vi-VN').format(p) + 'đ';

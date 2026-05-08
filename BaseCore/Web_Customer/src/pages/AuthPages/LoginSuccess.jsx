@@ -11,9 +11,9 @@ export default function LoginSuccess() {
     const params = new URLSearchParams(location.search);
     const user = {
       id: params.get('id'),
-      name: params.get('name'),
+      fullName: params.get('name'),
       email: params.get('email'),
-      avatar_url: params.get('avatar'),
+      avatarUrl: params.get('avatar'),
     };
 
     if (user.id) {

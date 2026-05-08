@@ -38,10 +38,10 @@
 
   /* Seat Colors */
   --seat-available: #2d2d4a;
-  --seat-selected: #f5c518;
+  --seat-selected: #dd1010;
   --seat-booked: #3a3a3a;
-  --seat-vip: #9b59b6;
-  --seat-couple: #e74c3c;
+  --seat-vip: #ebbd17d8;
+  --seat-couple: #d33ce7dc;
 
   /* Borders */
   --border-color: rgba(255, 255, 255, 0.08);

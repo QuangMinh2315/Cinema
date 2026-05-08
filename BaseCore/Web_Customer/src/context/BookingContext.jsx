@@ -1,5 +1,5 @@
 import { createContext, useContext, useReducer, useCallback } from 'react';
-
+import { useEffect } from 'react';
 const BookingContext = createContext(null);
 
 const initialState = {
@@ -19,6 +19,8 @@ const initialState = {
   discountAmount: 0,
   totalAmount: 0,
   order: null,
+  timeLeft: 600, // 10 minutes in seconds
+  isTimerActive: false,
 };
 
 function bookingReducer(state, action) {
@@ -94,8 +96,15 @@ function bookingReducer(state, action) {
         ? state.selectedSeats.filter(s => s.id !== seat.id)
         : [...state.selectedSeats, seat];
       const subtotalTickets = selectedSeats.reduce((sum, s) => sum + (s.finalPrice || 0), 0);
-      return { ...state, selectedSeats, subtotalTickets };
+      return {
+        ...state,
+        selectedSeats,
+        subtotalTickets,
+        isTimerActive: selectedSeats.length > 0 // Start timer when first seat is selected
+      };
     }
+    case 'TICK_TIMER':
+      return { ...state, timeLeft: Math.max(0, state.timeLeft - 1) };
     case 'CONFIRM_SEATS':
       return { ...state, step: 5 };
     case 'SET_PRODUCT_QTY': {
@@ -136,6 +145,19 @@ function bookingReducer(state, action) {
 
 export function BookingProvider({ children }) {
   const [state, dispatch] = useReducer(bookingReducer, initialState);
+  // Timer Effect
+  useEffect(() => {
+    let interval;
+    if (state.isTimerActive && state.timeLeft > 0) {
+      interval = setInterval(() => {
+        dispatch({ type: 'TICK_TIMER' });
+      }, 1000);
+    } else if (state.isTimerActive && state.timeLeft === 0) {
+      alert('Hết thời gian giữ ghế! Vui lòng thực hiện lại từ đầu.');
+      dispatch({ type: 'RESET' });
+    }
+    return () => clearInterval(interval);
+  }, [state.isTimerActive, state.timeLeft]);
 
   const setBookingFlow = useCallback((flow) => dispatch({ type: 'SET_BOOKING_FLOW', payload: flow }), []);
   const selectCinema = useCallback((cinema) => dispatch({ type: 'SELECT_CINEMA', payload: cinema }), []);

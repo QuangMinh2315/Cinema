@@ -397,6 +397,11 @@
   margin-top: 0.75rem;
 }
 
+.food-select__sidebar {
+  position: sticky;
+  top: 75px;
+}
+
 @media (max-width: 900px) {
   .food-select__layout {
     grid-template-columns: 1fr;
