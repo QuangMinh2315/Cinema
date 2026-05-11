@@ -1,14 +1,21 @@
 import { useState, useEffect, useMemo } from 'react';
 import { showtimeApi, cinemaApi, lookupApi } from '../../../services/api';
 import { useBooking } from '../../../context/BookingContext';
+import { useAuth } from '../../../context/AuthContext';
 import './SeatSelect.css';
 
 export default function SeatSelect() {
-  const { showtime, hall, movie, cinema, selectedSeats, toggleSeat, confirmSeats, subtotalTickets } = useBooking();
+  const {
+    showtime, hall, movie, cinema, selectedSeats, toggleSeat, removeSeats, confirmSeats,
+    subtotalTickets, setSessionId, unlockSeats, sessionId: storedSessionId
+  } = useBooking();
+  const { user } = useAuth();
   const [showtimeSeats, setShowtimeSeats] = useState([]);
   const [hallSeats, setHallSeats] = useState([]);
   const [seatTypes, setSeatTypes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!showtime || !hall) return;
@@ -64,6 +71,47 @@ export default function SeatSelect() {
     return map;
   }, [seatTypes]);
 
+  const handleConfirm = async () => {
+    if (selectedSeats.length === 0) return;
+    setProcessing(true);
+    setError('');
+    try {
+      const userId = user?.userId ?? user?.UserId ?? 1;
+      const sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      const seatIds = selectedSeats.map(s => s.seatId);
+      
+      await showtimeApi.lockSeats(showtime.showtimeId, {
+        userId,
+        sessionId,
+        seatIds,
+        minutes: 10
+      });
+      
+      setSessionId(sessionId);
+      confirmSeats();
+    } catch (err) {
+      console.error('[SeatSelect] Lock failed:', err);
+      setError(err.message || 'Ghế bạn chọn vừa có người khác giữ. Vui lòng chọn ghế khác.');
+      
+      // Refresh seats to show updated status
+      const data = await showtimeApi.getById(showtime.showtimeId);
+      const updatedSeats = data.seats || [];
+      setShowtimeSeats(updatedSeats);
+
+      // Find seats that are no longer available and remove them from selection
+      const unavailableSeatIds = updatedSeats
+        .filter(s => s.status !== 'available' && selectedSeats.some(sel => sel.seatId === s.id))
+        .map(s => s.id);
+      
+      if (unavailableSeatIds.length > 0) {
+        removeSeats(unavailableSeatIds);
+      }
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   const handleSeatClick = (seat) => {
     if (seat.status !== 'available') return;
     toggleSeat({
@@ -83,7 +131,7 @@ export default function SeatSelect() {
 
   const getSeatClass = (seat) => {
     const modifiers = [];
-    
+
     // Status classes
     if (isSelected(seat)) modifiers.push('seat--selected');
     if (seat.status === 'booked' || seat.status === 'locked') {
@@ -94,7 +142,7 @@ export default function SeatSelect() {
     // Type classes
     const type = seatTypeMap[seat.seatTypeId];
     const typeName = (type?.typeName || type?.name || '').toLowerCase();
-    
+
     if (typeName.includes('vip') || typeName.includes('premium') || typeName.includes('sang') || typeName.includes('deluxe')) {
       modifiers.push('seat--vip');
     } else if (typeName.includes('sweetbox') || typeName.includes('couple') || typeName.includes('đôi')) {
@@ -215,13 +263,15 @@ export default function SeatSelect() {
               <strong>{formatPrice(subtotalTickets)}</strong>
             </div>
 
+            {error && <p className="seat-summary-error">{error}</p>}
+
             <button
               className="seat-summary__btn"
-              onClick={confirmSeats}
-              disabled={selectedSeats.length === 0}
+              onClick={handleConfirm}
+              disabled={selectedSeats.length === 0 || processing}
               id="confirm-seats-btn"
             >
-              Tiếp tục chọn đồ ăn →
+              {processing ? 'Đang giữ ghế...' : 'Tiếp tục chọn đồ ăn →'}
             </button>
           </div>
         </div>

@@ -84,6 +84,8 @@ export const showtimeApi = {
     return request(`/showtimes?${qs.toString()}`);
   },
   getById: (id) => request(`/showtimes/${id}`),
+  lockSeats: (showtimeId, data) => request(`/showtimes/${showtimeId}/locks`, { method: 'POST', body: JSON.stringify(data) }),
+  unlockSeats: (showtimeId, data) => request(`/showtimes/${showtimeId}/unlocks`, { method: 'POST', body: JSON.stringify(data) }),
 };
 
 // ===== Bookings =====

@@ -304,6 +304,17 @@
   color: var(--primary);
 }
 
+.seat-summary-error {
+  color: #ff4d4d;
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
+  background: rgba(255, 77, 77, 0.1);
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 77, 77, 0.2);
+  text-align: center;
+}
+
 .seat-summary__btn {
   width: 100%;
   padding: 14px;

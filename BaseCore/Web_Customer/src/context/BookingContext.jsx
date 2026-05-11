@@ -1,5 +1,6 @@
-import { createContext, useContext, useReducer, useCallback } from 'react';
-import { useEffect } from 'react';
+import { createContext, useContext, useReducer, useCallback, useEffect, useRef } from 'react';
+import { showtimeApi } from '../services/api';
+import { useAuth } from './AuthContext';
 const BookingContext = createContext(null);
 
 const initialState = {
@@ -21,12 +22,15 @@ const initialState = {
   order: null,
   timeLeft: 600, // 10 minutes in seconds
   isTimerActive: false,
+  sessionId: null,
 };
 
 function bookingReducer(state, action) {
   switch (action.type) {
     case 'SET_STEP':
       return { ...state, step: action.payload };
+    case 'SET_SESSION_ID':
+      return { ...state, sessionId: action.payload };
     case 'SET_BOOKING_FLOW':
       return { ...initialState, bookingFlow: action.payload };
     case 'SELECT_CINEMA':
@@ -80,7 +84,7 @@ function bookingReducer(state, action) {
         selectedSeats: [],
       };
     case 'SELECT_SHOWDATE':
-      return { ...state, showDate: action.payload, showtime: null, hall: null, selectedSeats: [] };
+      return { ...state, showDate: action.payload, showtime: null, hall: null, selectedSeats: [], timeLeft: 600, isTimerActive: false };
     case 'SELECT_SHOWTIME':
       return {
         ...state,
@@ -88,6 +92,8 @@ function bookingReducer(state, action) {
         hall: action.payload.hall,
         step: 4,
         selectedSeats: [],
+        timeLeft: 600,
+        isTimerActive: false,
       };
     case 'TOGGLE_SEAT': {
       const seat = action.payload;
@@ -136,6 +142,19 @@ function bookingReducer(state, action) {
       return { ...state, step: 6, totalAmount: state.subtotalTickets + state.subtotalProducts - state.discountAmount };
     case 'SET_ORDER':
       return { ...state, order: action.payload };
+    case 'REMOVE_SEATS': {
+      const seatIdsToRemove = action.payload; // Array of seat IDs
+      const selectedSeats = state.selectedSeats.filter(s => !seatIdsToRemove.includes(s.seatId));
+      const subtotalTickets = selectedSeats.reduce((sum, s) => sum + (s.finalPrice || 0), 0);
+      return {
+        ...state,
+        selectedSeats,
+        subtotalTickets,
+        isTimerActive: selectedSeats.length > 0
+      };
+    }
+    case 'RESET_TIMER':
+      return { ...state, timeLeft: 600, isTimerActive: false };
     case 'RESET':
       return { ...initialState };
     default:
@@ -144,7 +163,53 @@ function bookingReducer(state, action) {
 }
 
 export function BookingProvider({ children }) {
+  const { user } = useAuth();
   const [state, dispatch] = useReducer(bookingReducer, initialState);
+
+  const setSessionId = useCallback((id) => dispatch({ type: 'SET_SESSION_ID', payload: id }), []);
+
+  const unlockSeats = useCallback(async () => {
+    if (state.sessionId && state.showtime) {
+      try {
+        const userId = user?.userId ?? user?.UserId ?? 1;
+        await showtimeApi.unlockSeats(state.showtime.showtimeId, {
+          userId,
+          sessionId: state.sessionId
+        });
+        dispatch({ type: 'SET_SESSION_ID', payload: null });
+      } catch (err) {
+        console.error('[BookingContext] Unlock failed:', err);
+      }
+    }
+  }, [state.sessionId, state.showtime, user]);
+
+  const removeSeats = useCallback((seatIds) => dispatch({ type: 'REMOVE_SEATS', payload: seatIds }), []);
+  const reset = useCallback(() => {
+    unlockSeats();
+    dispatch({ type: 'RESET' });
+  }, [unlockSeats]);
+
+  const sessionIdRef = useRef(state.sessionId);
+  const showtimeIdRef = useRef(state.showtime?.showtimeId);
+
+  useEffect(() => {
+    sessionIdRef.current = state.sessionId;
+    showtimeIdRef.current = state.showtime?.showtimeId;
+  }, [state.sessionId, state.showtime]);
+
+  useEffect(() => {
+    return () => {
+      // Unmount cleanup: unlock seats if we leave the booking page while they are locked
+      if (sessionIdRef.current && showtimeIdRef.current) {
+        const userId = user?.userId || user?.UserId || 1;
+        showtimeApi.unlockSeats(showtimeIdRef.current, {
+          userId,
+          sessionId: sessionIdRef.current
+        }).catch(err => console.error('[BookingContext] Unmount unlock failed:', err));
+      }
+    };
+  }, [user]);
+
   // Timer Effect
   useEffect(() => {
     let interval;
@@ -154,18 +219,53 @@ export function BookingProvider({ children }) {
       }, 1000);
     } else if (state.isTimerActive && state.timeLeft === 0) {
       alert('Hết thời gian giữ ghế! Vui lòng thực hiện lại từ đầu.');
-      dispatch({ type: 'RESET' });
+      unlockSeats();
+      reset();
     }
     return () => clearInterval(interval);
-  }, [state.isTimerActive, state.timeLeft]);
+  }, [state.isTimerActive, state.timeLeft, reset]);
 
-  const setBookingFlow = useCallback((flow) => dispatch({ type: 'SET_BOOKING_FLOW', payload: flow }), []);
-  const selectCinema = useCallback((cinema) => dispatch({ type: 'SELECT_CINEMA', payload: cinema }), []);
-  const selectMovie = useCallback((movie) => dispatch({ type: 'SELECT_MOVIE', payload: movie }), []);
-  const selectMovieFirst = useCallback((movie) => dispatch({ type: 'SELECT_MOVIE_FIRST', payload: movie }), []);
-  const selectCinemaForMovie = useCallback((cinema) => dispatch({ type: 'SELECT_CINEMA_FOR_MOVIE', payload: cinema }), []);
-  const selectShowDate = useCallback((date) => dispatch({ type: 'SELECT_SHOWDATE', payload: date }), []);
-  const selectShowtime = useCallback((showtime, hall) => dispatch({ type: 'SELECT_SHOWTIME', payload: { showtime, hall } }), []);
+  const setBookingFlow = useCallback((flow) => {
+    if (state.sessionId) unlockSeats();
+    dispatch({ type: 'RESET_TIMER' });
+    dispatch({ type: 'SET_BOOKING_FLOW', payload: flow });
+  }, [state.sessionId, unlockSeats]);
+
+  const selectCinema = useCallback((cinema) => {
+    if (state.sessionId) unlockSeats();
+    dispatch({ type: 'RESET_TIMER' });
+    dispatch({ type: 'SELECT_CINEMA', payload: cinema });
+  }, [state.sessionId, unlockSeats]);
+
+  const selectMovie = useCallback((movie) => {
+    if (state.sessionId) unlockSeats();
+    dispatch({ type: 'RESET_TIMER' });
+    dispatch({ type: 'SELECT_MOVIE', payload: movie });
+  }, [state.sessionId, unlockSeats]);
+
+  const selectMovieFirst = useCallback((movie) => {
+    if (state.sessionId) unlockSeats();
+    dispatch({ type: 'RESET_TIMER' });
+    dispatch({ type: 'SELECT_MOVIE_FIRST', payload: movie });
+  }, [state.sessionId, unlockSeats]);
+
+  const selectCinemaForMovie = useCallback((cinema) => {
+    if (state.sessionId) unlockSeats();
+    dispatch({ type: 'RESET_TIMER' });
+    dispatch({ type: 'SELECT_CINEMA_FOR_MOVIE', payload: cinema });
+  }, [state.sessionId, unlockSeats]);
+
+  const selectShowDate = useCallback((date) => {
+    if (state.sessionId) unlockSeats();
+    dispatch({ type: 'RESET_TIMER' });
+    dispatch({ type: 'SELECT_SHOWDATE', payload: date });
+  }, [state.sessionId, unlockSeats]);
+
+  const selectShowtime = useCallback((showtime, hall) => {
+    if (state.sessionId) unlockSeats();
+    dispatch({ type: 'RESET_TIMER' });
+    dispatch({ type: 'SELECT_SHOWTIME', payload: { showtime, hall } });
+  }, [state.sessionId, unlockSeats]);
   const toggleSeat = useCallback((seat) => dispatch({ type: 'TOGGLE_SEAT', payload: seat }), []);
   const confirmSeats = useCallback(() => dispatch({ type: 'CONFIRM_SEATS' }), []);
   const setProductQty = useCallback((product, quantity) => dispatch({ type: 'SET_PRODUCT_QTY', payload: { product, quantity } }), []);
@@ -173,8 +273,14 @@ export function BookingProvider({ children }) {
   const clearVoucher = useCallback(() => dispatch({ type: 'CLEAR_VOUCHER' }), []);
   const confirmFood = useCallback(() => dispatch({ type: 'CONFIRM_FOOD' }), []);
   const setOrder = useCallback((order) => dispatch({ type: 'SET_ORDER', payload: order }), []);
-  const setStep = useCallback((step) => dispatch({ type: 'SET_STEP', payload: step }), []);
-  const reset = useCallback(() => dispatch({ type: 'RESET' }), []);
+  const setStep = useCallback((step) => {
+    // If we have a sessionId (seats are locked) and we are going back to step 4 or earlier
+    if (state.sessionId && step <= 4) {
+      unlockSeats();
+      dispatch({ type: 'RESET_TIMER' });
+    }
+    dispatch({ type: 'SET_STEP', payload: step });
+  }, [state.sessionId, unlockSeats]);
 
   return (
     <BookingContext.Provider
@@ -188,6 +294,7 @@ export function BookingProvider({ children }) {
         selectShowDate,
         selectShowtime,
         toggleSeat,
+        removeSeats,
         confirmSeats,
         setProductQty,
         setVoucher,
@@ -195,6 +302,8 @@ export function BookingProvider({ children }) {
         confirmFood,
         setOrder,
         setStep,
+        setSessionId,
+        unlockSeats,
         reset,
       }}
     >

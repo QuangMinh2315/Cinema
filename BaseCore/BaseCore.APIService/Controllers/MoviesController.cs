@@ -55,26 +55,38 @@ namespace BaseCore.APIService.Controllers
                 query = query.Where(m => movieIds.Contains(m.MovieId));
             }
 
-            var totalCount = await query.CountAsync();
-            var items = await query
+            var movies = await query
                 .OrderByDescending(x => x.ReleaseDate)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .Select(x => new
-                {
-                    id = x.MovieId,
-                    movieId = x.MovieId,
-                    title = x.Title,
-                    titleEn = x.TitleEn,
-                    durationMins = x.DurationMins,
-                    releaseDate = x.ReleaseDate,
-                    posterUrl = x.PosterUrl,
-                    bannerUrl = x.BannerUrl,
-                    trailerUrl = x.TrailerUrl,
-                    imdbRating = x.ImdbRating,
-                    status = x.Status
-                })
                 .ToListAsync();
+
+            var movieIdsList = movies.Select(m => m.MovieId).ToList();
+            var movieGenres = await _context.CinemaMovieGenres
+                .Where(mg => movieIdsList.Contains(mg.MovieId))
+                .Join(_context.CinemaGenres, mg => mg.GenreId, g => g.GenreId, (mg, g) => new { mg.MovieId, g.GenreName })
+                .ToListAsync();
+            var totalCount = await query.CountAsync();
+            var items = movies.Select(x => new
+            {
+                id = x.MovieId,
+                movieId = x.MovieId,
+                title = x.Title,
+                titleEn = x.TitleEn,
+                durationMins = x.DurationMins,
+                releaseDate = x.ReleaseDate,
+                synopsis = x.Synopsis,
+                director = x.Director,
+                castMembers = x.CastMembers,
+                language = x.Language,
+                subtitle = x.Subtitle,
+                posterUrl = x.PosterUrl,
+                bannerUrl = x.BannerUrl,
+                trailerUrl = x.TrailerUrl,
+                imdbRating = x.ImdbRating,
+                status = x.Status,
+                genres = movieGenres.Where(mg => mg.MovieId == x.MovieId).Select(mg => mg.GenreName).ToList()
+            }).ToList();
 
             return Ok(new { items, totalCount, page, pageSize, totalPages = (int)Math.Ceiling((double)totalCount / pageSize) });
         }
