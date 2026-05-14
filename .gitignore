@@ -24,3 +24,11 @@ coverage/
 *.coverage
 *.coveragexml
 ```
+
+bin/
+obj/
+.vs/
+.build-check/
+node_modules/
+**/node_modules/
+dist/
