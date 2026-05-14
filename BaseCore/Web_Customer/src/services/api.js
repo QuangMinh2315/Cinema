@@ -18,12 +18,32 @@ async function request(endpoint, options = {}) {
     ...options,
   };
 
-  const response = await fetch(url, config);
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Network error' }));
-    throw new Error(error.message || `HTTP ${response.status}`);
+  console.log(`[API] ${options.method || 'GET'} ${url}`);
+
+  let response;
+  try {
+    response = await fetch(url, config);
+  } catch (networkErr) {
+    console.error('[API] Network error:', networkErr);
+    throw new Error('Không thể kết nối đến server. Vui lòng kiểm tra backend đang chạy.');
   }
-  return response.json();
+
+  // Read response body as text first to avoid json parse failures
+  const text = await response.text();
+  let data;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const errMsg = data?.message || data?.title || `HTTP ${response.status}: ${response.statusText}`;
+    console.error(`[API] Error ${response.status}:`, data || text);
+    throw new Error(errMsg);
+  }
+
+  return data;
 }
 
 // ===== Auth =====
@@ -41,12 +61,12 @@ export const cinemaApi = {
   getSeats: (hallId) => request(`/cinemas/halls/${hallId}/seats`),
 };
 
-// ===== Movies =====
 export const movieApi = {
   getAll: (params = {}) => {
     const qs = new URLSearchParams();
     if (params.keyword) qs.set('keyword', params.keyword);
     if (params.status) qs.set('status', params.status);
+    if (params.cinemaId) qs.set('cinemaId', params.cinemaId);
     if (params.page) qs.set('page', params.page);
     if (params.pageSize) qs.set('pageSize', params.pageSize);
     return request(`/movies?${qs.toString()}`);
@@ -64,6 +84,8 @@ export const showtimeApi = {
     return request(`/showtimes?${qs.toString()}`);
   },
   getById: (id) => request(`/showtimes/${id}`),
+  lockSeats: (showtimeId, data) => request(`/showtimes/${showtimeId}/locks`, { method: 'POST', body: JSON.stringify(data) }),
+  unlockSeats: (showtimeId, data) => request(`/showtimes/${showtimeId}/unlocks`, { method: 'POST', body: JSON.stringify(data) }),
 };
 
 // ===== Bookings =====

@@ -1,7 +1,7 @@
 import { useBooking } from '../../context/BookingContext';
 import './BookingStepper.css';
 
-const steps = [
+const cinemaFirstSteps = [
   { num: 1, label: 'Chọn rạp', icon: '🏛️' },
   { num: 2, label: 'Chọn phim', icon: '🎬' },
   { num: 3, label: 'Suất chiếu', icon: '🕐' },
@@ -10,13 +10,34 @@ const steps = [
   { num: 6, label: 'Thanh toán', icon: '💳' },
 ];
 
+const movieFirstSteps = [
+  { num: 1, label: 'Chọn phim', icon: '🎬' },
+  { num: 2, label: 'Chọn rạp', icon: '🏛️' },
+  { num: 3, label: 'Suất chiếu', icon: '🕐' },
+  { num: 4, label: 'Chọn ghế', icon: '💺' },
+  { num: 5, label: 'Đồ ăn', icon: '🍿' },
+  { num: 6, label: 'Thanh toán', icon: '💳' },
+];
+
 export default function BookingStepper() {
-  const { step, setStep, cinema, movie, showtime } = useBooking();
+  const { step, setStep, cinema, movie, showtime, bookingFlow, timeLeft, isTimerActive } = useBooking();
+  const steps = bookingFlow === 'movie_first' ? movieFirstSteps : cinemaFirstSteps;
+
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
 
   const canGoTo = (targetStep) => {
     if (targetStep > step) return false;
-    if (targetStep === 2 && !cinema) return false;
-    if (targetStep === 3 && !movie) return false;
+    if (bookingFlow === 'cinema_first') {
+      if (targetStep === 2 && !cinema) return false;
+      if (targetStep === 3 && !movie) return false;
+    } else {
+      if (targetStep === 2 && !movie) return false;
+      if (targetStep === 3 && !cinema) return false;
+    }
     if (targetStep >= 4 && !showtime) return false;
     return true;
   };
@@ -49,6 +70,14 @@ export default function BookingStepper() {
           </div>
         ))}
       </div>
+      
+      {isTimerActive && (
+        <div className={`stepper__timer ${timeLeft < 60 ? 'stepper__timer--urgent' : ''}`} id="booking-timer">
+          <span className="stepper__timer-icon">⏳</span>
+          <span className="stepper__timer-text">Thời gian giữ ghế:</span>
+          <strong className="stepper__timer-value">{formatTime(timeLeft)}</strong>
+        </div>
+      )}
     </div>
   );
 }

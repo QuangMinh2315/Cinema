@@ -23,7 +23,7 @@
   width: 600px;
   height: 600px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(245,197,24,0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(245, 197, 24, 0.08) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -35,7 +35,7 @@
   width: 500px;
   height: 500px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(155,89,182,0.06) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(155, 89, 182, 0.06) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -58,8 +58,15 @@
 }
 
 @keyframes authCardIn {
-  from { opacity: 0; transform: translateY(24px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Header */
@@ -304,7 +311,7 @@ input[type="date"].auth-input {
 }
 
 .auth-agree a {
-  color: var(--primary);
+  color: #1877f2;
   text-decoration: underline;
 }
 
@@ -321,10 +328,23 @@ input[type="date"].auth-input {
 }
 
 @keyframes authShake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  50% { transform: translateX(6px); }
-  75% { transform: translateX(-3px); }
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-6px);
+  }
+
+  50% {
+    transform: translateX(6px);
+  }
+
+  75% {
+    transform: translateX(-3px);
+  }
 }
 
 /* Submit */
@@ -332,7 +352,7 @@ input[type="date"].auth-input {
   width: 100%;
   padding: 14px;
   background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-  color: #000;
+  color: var(--text-primary);
   border-radius: var(--radius-md);
   font-weight: 800;
   font-size: 1rem;
@@ -363,13 +383,15 @@ input[type="date"].auth-input {
   width: 18px;
   height: 18px;
   border: 2px solid rgba(0, 0, 0, 0.2);
-  border-top-color: #000;
+  border-top-color: #fff;
   border-radius: 50%;
   animation: authSpin 0.6s linear infinite;
 }
 
 @keyframes authSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Divider */
@@ -451,9 +473,11 @@ input[type="date"].auth-input {
   .auth-card {
     padding: 1.75rem 1.25rem;
   }
+
   .auth-form__row {
     grid-template-columns: 1fr;
   }
+
   .auth-card__title {
     font-size: 1.3rem;
   }

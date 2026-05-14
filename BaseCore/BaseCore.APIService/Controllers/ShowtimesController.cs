@@ -1,5 +1,6 @@
 using BaseCore.Entities;
 using BaseCore.Repository;
+using BaseCore.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,70 +11,33 @@ namespace BaseCore.APIService.Controllers
     public class ShowtimesController : ControllerBase
     {
         private readonly MySqlDbContext _context;
+        private readonly IShowtimeService _showtimeService;
 
-        public ShowtimesController(MySqlDbContext context)
+        public ShowtimesController(MySqlDbContext context, IShowtimeService showtimeService)
         {
             _context = context;
+            _showtimeService = showtimeService;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] int? movieId, [FromQuery] int? cinemaId, [FromQuery] DateTime? date)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] int? movieId, 
+            [FromQuery] int? cinemaId, 
+            [FromQuery] DateTime? date,
+            [FromQuery] int? seatTypeId,
+            [FromQuery] int? dayTypeId,
+            [FromQuery] int? hallTypeId)
         {
-            var query =
-                from showtime in _context.CinemaShowtimes.AsNoTracking()
-                join hall in _context.CinemaHalls.AsNoTracking() on showtime.HallId equals hall.HallId
-                join cinema in _context.Cinemas.AsNoTracking() on hall.CinemaId equals cinema.CinemaId
-                join movie in _context.CinemaMovies.AsNoTracking() on showtime.MovieId equals movie.MovieId
-                select new { showtime, hall, cinema, movie };
-
-            if (movieId.HasValue)
-            {
-                query = query.Where(x => x.showtime.MovieId == movieId.Value);
-            }
-
-            if (cinemaId.HasValue)
-            {
-                query = query.Where(x => x.cinema.CinemaId == cinemaId.Value);
-            }
-
-            if (date.HasValue)
-            {
-                var day = date.Value.Date;
-                var nextDay = day.AddDays(1);
-                query = query.Where(x => x.showtime.StartTime >= day && x.showtime.StartTime < nextDay);
-            }
-
-            return Ok(await query.OrderBy(x => x.showtime.StartTime).ToListAsync());
+            var response = await _showtimeService.GetAllAsync(movieId, cinemaId, date, seatTypeId, dayTypeId, hallTypeId);
+            return Ok(response);
         }
 
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var showtime = await _context.CinemaShowtimes.AsNoTracking().FirstOrDefaultAsync(x => x.ShowtimeId == id);
-            if (showtime == null)
-            {
-                return NotFound(new { message = "Showtime not found" });
-            }
-
-            var bookedSeatIds = await _context.CinemaTickets
-                .Join(_context.CinemaBookings.Where(b => b.ShowtimeId == id && b.Status != "cancelled"), t => t.BookingId, b => b.BookingId, (t, b) => t.SeatId)
-                .ToListAsync();
-            var lockedSeatIds = await _context.CinemaSeatLocks
-                .Where(x => x.ShowtimeId == id && x.ExpiresAt > DateTime.UtcNow)
-                .Select(x => x.SeatId)
-                .ToListAsync();
-            var seats = await _context.CinemaSeats.AsNoTracking()
-                .Where(x => x.HallId == showtime.HallId)
-                .OrderBy(x => x.RowLabel)
-                .ThenBy(x => x.ColNumber)
-                .Select(x => new
-                {
-                    seat = x,
-                    status = bookedSeatIds.Contains(x.SeatId) ? "booked" : lockedSeatIds.Contains(x.SeatId) ? "locked" : "available"
-                })
-                .ToListAsync();
-
-            return Ok(new { showtime, seats });
+            var result = await _showtimeService.GetShowtimeDetailsAsync(id);
+            if (result == null) return NotFound(new { message = "Showtime not found" });
+            return Ok(result);
         }
 
         [HttpPost]
@@ -97,13 +61,11 @@ namespace BaseCore.APIService.Controllers
                 EndTime = dto.EndTime,
                 LanguageType = dto.LanguageType ?? "subtitled",
                 IsSpecial = dto.IsSpecial,
-                Status = dto.Status ?? "scheduled",
-                CreatedAt = DateTime.UtcNow
+                Status = dto.Status ?? "scheduled"
             };
 
-            _context.CinemaShowtimes.Add(showtime);
-            await _context.SaveChangesAsync();
-            return CreatedAtAction(nameof(GetById), new { id = showtime.ShowtimeId }, showtime);
+            var result = await _showtimeService.CreateAsync(showtime);
+            return CreatedAtAction(nameof(GetById), new { id = result.ShowtimeId }, result);
         }
 
         [HttpPut("{id:int}")]
@@ -165,22 +127,34 @@ namespace BaseCore.APIService.Controllers
                 return BadRequest(new { message = "UserId and SessionId are required" });
             }
 
-            var expiresAt = DateTime.UtcNow.AddMinutes(dto.Minutes <= 0 ? 10 : dto.Minutes);
-            var locks = dto.SeatIds.Distinct().Select(seatId => new CinemaSeatLock
+            try
             {
-                ShowtimeId = id,
-                SeatId = seatId,
-                UserId = dto.UserId,
-                SessionId = dto.SessionId,
-                LockedAt = DateTime.UtcNow,
-                ExpiresAt = expiresAt
-            }).ToList();
-
-            _context.CinemaSeatLocks.RemoveRange(_context.CinemaSeatLocks.Where(x => x.ShowtimeId == id && x.ExpiresAt <= DateTime.UtcNow));
-            _context.CinemaSeatLocks.AddRange(locks);
-            await _context.SaveChangesAsync();
-            return Ok(locks);
+                var locks = await _showtimeService.LockSeatsAsync(id, dto.UserId, dto.SessionId, dto.SeatIds, dto.Minutes);
+                return Ok(locks);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
         }
+
+        [HttpPost("{id:int}/unlocks")]
+        public async Task<IActionResult> UnlockSeats(int id, [FromBody] SeatUnlockDto dto)
+        {
+            if (dto.UserId <= 0 || string.IsNullOrWhiteSpace(dto.SessionId))
+            {
+                return BadRequest(new { message = "UserId and SessionId are required" });
+            }
+
+            await _showtimeService.UnlockSeatsAsync(id, dto.UserId, dto.SessionId);
+            return Ok(new { message = "Seats unlocked" });
+        }
+    }
+
+    public class SeatUnlockDto
+    {
+        public int UserId { get; set; }
+        public string? SessionId { get; set; }
     }
 
     public class ShowtimeDto

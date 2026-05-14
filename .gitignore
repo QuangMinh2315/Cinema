@@ -1,7 +1,9 @@
 /web
+
 # .NET build output
 bin/
 obj/
+.build-check/
 
 # Visual Studio
 .vs/
@@ -18,17 +20,13 @@ Thumbs.db
 # Environment
 .env
 
+# Frontend dependencies / build
+node_modules/
+**/node_modules/
+dist/
+
 # Test / coverage
 TestResults/
 coverage/
 *.coverage
 *.coveragexml
-```
-
-bin/
-obj/
-.vs/
-.build-check/
-node_modules/
-**/node_modules/
-dist/

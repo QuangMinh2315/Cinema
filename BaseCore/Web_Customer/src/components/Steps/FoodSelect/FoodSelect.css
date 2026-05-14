@@ -97,6 +97,7 @@
   margin-bottom: 0.75rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -138,7 +139,7 @@
 
 .food-card__qty-btn:not(:disabled):hover {
   background: var(--primary);
-  color: #000;
+  color: #fff;
 }
 
 .food-card__qty-btn:disabled {
@@ -264,7 +265,7 @@
 
 .food-summary__voucher-input button:hover:not(:disabled) {
   background: var(--primary);
-  color: #000;
+  color: #fff;
 }
 
 .food-summary__voucher-applied {
@@ -354,7 +355,7 @@
   width: 100%;
   padding: 14px;
   background: var(--primary);
-  color: #000;
+  color: #fff;
   border-radius: var(--radius-md);
   font-weight: 700;
   font-size: 0.95rem;
@@ -396,10 +397,16 @@
   margin-top: 0.75rem;
 }
 
+.food-select__sidebar {
+  position: sticky;
+  top: 75px;
+}
+
 @media (max-width: 900px) {
   .food-select__layout {
     grid-template-columns: 1fr;
   }
+
   .food-summary {
     position: static;
   }

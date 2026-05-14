@@ -23,8 +23,9 @@ export default function Header() {
 
   const navLinks = [
     { path: '/', label: 'Trang chủ' },
-    { path: '/booking', label: 'Đặt vé' },
+    { path: '/bookings', label: 'Đặt vé' },
     { path: '/movies', label: 'Phim' },
+    { path: '/cinemas', label: 'Rạp phim' },
     { path: '/promotions', label: 'Khuyến mãi' },
   ];
 
@@ -45,9 +46,9 @@ export default function Header() {
     <header className="header" id="main-header">
       <div className="header__container container">
         <Link to="/" className="header__logo" id="logo-link">
-          <span className="header__logo-icon">🎬</span>
+          <span className="header__logo-icon"><img src="./public/icon.png" alt="logo"></img></span>
           <span className="header__logo-text">
-            CINE<span className="header__logo-accent">VERSE</span>
+            CINE<span className="header__logo-accent">MIU</span>
           </span>
         </Link>
 
@@ -62,21 +63,10 @@ export default function Header() {
               {link.label}
             </Link>
           ))}
-          {/* Mobile only auth links */}
-          {!isLoggedIn && (
-            <div className="header__nav-mobile-auth">
-              <Link to="/login" className="header__nav-link" onClick={() => setMenuOpen(false)}>Đăng nhập</Link>
-              <Link to="/register" className="header__nav-link" onClick={() => setMenuOpen(false)}>Đăng ký</Link>
-            </div>
-          )}
+
         </nav>
 
         <div className="header__actions">
-          <Link to="/booking" className="header__cta" id="book-now-btn">
-            <span className="header__cta-icon">🎟️</span>
-            Đặt vé ngay
-          </Link>
-
           {isLoggedIn ? (
             <div className="header__user" ref={dropdownRef}>
               <button
@@ -137,7 +127,7 @@ export default function Header() {
             </div>
           ) : (
             <div className="header__auth-btns">
-              <Link to="/login" className="header__auth-login" id="login-btn">
+              <Link to="/login" className="header__auth-login " id="login-btn">
                 Đăng nhập
               </Link>
               <Link to="/register" className="header__auth-register" id="register-btn">

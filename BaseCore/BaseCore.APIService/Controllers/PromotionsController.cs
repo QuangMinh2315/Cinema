@@ -43,6 +43,12 @@ namespace BaseCore.APIService.Controllers
             return promotion == null ? NotFound(new { message = "Promotion not found" }) : Ok(promotion);
         }
 
+        [HttpGet("vouchers/{code}")]
+        public Task<IActionResult> GetVoucher(string code)
+        {
+            return GetByCode(code);
+        }
+
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] PromotionDto dto)
         {

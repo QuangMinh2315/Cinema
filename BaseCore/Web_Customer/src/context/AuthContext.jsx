@@ -61,6 +61,13 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  const loginSocial = useCallback((userData, tokenData = 'social_token') => {
+    const result = { user: userData, token: tokenData };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+    setToken(tokenData);
+    setUser(userData);
+  }, []);
+
   const updateProfile = useCallback(async (data) => {
     const profile = await authApi.updateProfile(data);
     setUser(profile);
@@ -76,6 +83,7 @@ export function AuthProvider({ children }) {
       loading,
       isLoggedIn: !!user,
       login,
+      loginSocial,
       register,
       logout,
       updateProfile,

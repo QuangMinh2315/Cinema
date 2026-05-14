@@ -24,12 +24,10 @@
 .hero__overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(10, 10, 15, 0.95) 0%,
-    rgba(10, 10, 15, 0.7) 50%,
-    rgba(10, 10, 15, 0.4) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(10, 10, 15, 0.95) 0%,
+      rgba(10, 10, 15, 0.7) 50%,
+      rgba(10, 10, 15, 0.4) 100%);
 }
 
 .hero__empty {
@@ -115,7 +113,7 @@
 
 .hero__btn--primary {
   background: var(--primary);
-  color: #000;
+  color: #fff;
   box-shadow: var(--shadow-glow);
 }
 
@@ -359,7 +357,7 @@
 .home-movie-card__book-btn {
   padding: 10px 20px;
   background: var(--primary);
-  color: #000;
+  color: #fff;
   border-radius: var(--radius-full);
   font-weight: 700;
   font-size: 0.85rem;
@@ -377,6 +375,7 @@
   margin-bottom: 4px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -431,6 +430,7 @@
   margin-bottom: 0.75rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -459,26 +459,30 @@
   .hero {
     min-height: 400px;
   }
+
   .hero__slide {
     min-height: 400px;
   }
+
   .hero__title {
     font-size: 1.75rem;
   }
+
   .hero__poster-wrapper {
     display: none;
   }
+
   .hero__overlay {
-    background: linear-gradient(
-      0deg,
-      rgba(10, 10, 15, 0.95) 0%,
-      rgba(10, 10, 15, 0.6) 100%
-    );
+    background: linear-gradient(0deg,
+        rgba(10, 10, 15, 0.95) 0%,
+        rgba(10, 10, 15, 0.6) 100%);
   }
+
   .home-quick {
     grid-template-columns: 1fr;
     margin-top: -20px;
   }
+
   .home-movie-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem;

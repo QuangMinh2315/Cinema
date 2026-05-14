@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { bookingApi } from '../../../services/api';
 import { useBooking } from '../../../context/BookingContext';
+import { useAuth } from '../../../context/AuthContext';
 import './Invoice.css';
+import { generateQrCodeUrl, BANK_ID, ACCOUNT_NO, ACCOUNT_NAME } from '../../../staticThing';
 
 export default function Invoice() {
   const {
@@ -9,6 +11,7 @@ export default function Invoice() {
     subtotalTickets, subtotalProducts, discountAmount, totalAmount,
     voucherCode, voucher, order, setOrder, reset,
   } = useBooking();
+  const { user } = useAuth();
   const [payMethod, setPayMethod] = useState('momo');
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
@@ -20,35 +23,80 @@ export default function Invoice() {
     setProcessing(true);
     setError('');
     try {
-      // Create booking
+      // Use authenticated user ID, fallback to 1 for demo/guest mode
+      const userId = user?.userId ?? user?.UserId ?? 1;
+      const stId = showtime?.showtimeId ?? showtime?.ShowtimeId;
+      const cinemaId = cinema?.cinemaId ?? cinema?.CinemaId;
+      const hallId = hall?.hallId ?? hall?.HallId;
+
+      if (!stId) {
+        setError('Thiếu thông tin suất chiếu. Vui lòng quay lại chọn suất chiếu.');
+        setProcessing(false);
+        return;
+      }
+
+      if (!selectedSeats || selectedSeats.length === 0) {
+        setError('Vui lòng chọn ít nhất một ghế.');
+        setProcessing(false);
+        return;
+      }
+      if (!cinemaId || !hallId) {
+        setError('Thiếu thông tin rạp hoặc phòng chiếu. Vui lòng quay lại chọn rạp hoặc phòng chiếu.');
+        setProcessing(false);
+        return;
+      }
+      // Build booking payload matching CreateBookingDto exactly
       const bookingData = {
-        userId: 1, // Demo user
-        showtimeId: showtime.id,
-        showtimeSeatIds: selectedSeats.map(s => s.id),
-        products: selectedProducts.map(p => ({
-          productId: p.product.id,
-          quantity: p.quantity,
+        userId: userId,
+        cinemaId: cinemaId,
+        hallId: hallId,
+        showtimeId: stId,
+        seats: selectedSeats.map(s => ({
+          seatId: s.seatId,
+          price: s.finalPrice || 85000,
         })),
-        discountAmount: discountAmount,
-        pointsRedeemed: 0,
-        pointsDiscount: 0,
-        voucherId: voucher?.id || null,
-        promotionId: null,
+        concessions: selectedProducts
+          .filter(p => p.product && p.quantity > 0)
+          .map(p => ({
+            itemId: p.product.itemId,
+            quantity: p.quantity,
+          })),
+        discountAmount: discountAmount || 0,
+        bookingChannel: 'web',
       };
 
+      console.log('[Booking] Submitting payload:', JSON.stringify(bookingData, null, 2));
+
       const createdOrder = await bookingApi.create(bookingData);
+      console.log('[Booking] Created order:', createdOrder);
       setOrder(createdOrder);
 
-      // Simulate payment
-      await bookingApi.addPayment(createdOrder.id, {
-        method: payMethod,
-        amount: createdOrder.totalAmount,
+      // Add payment record (simulate payment success)
+      const payMethodId =
+        payMethod === 'momo' ? 1
+          : payMethod === 'zalopay' ? 2
+            : payMethod === 'vnpay' ? 3
+              : payMethod === 'visa' ? 4
+                : payMethod === 'atm' ? 5
+                  : payMethod === 'qrbank' ? 6
+                    : 1;
+
+      const bookingId = createdOrder.bookingId ?? createdOrder.BookingId;
+      const payAmount = createdOrder.finalAmount ?? createdOrder.FinalAmount ?? createdOrder.totalAmount ?? createdOrder.TotalAmount ?? totalAmount;
+
+      await bookingApi.addPayment(bookingId, {
+        methodId: payMethodId,
+        amount: payAmount,
         status: 'success',
+        transactionRef: `TXN${Date.now()}`,
         paidAt: new Date().toISOString(),
       });
 
+      console.log('[Booking] Payment added successfully');
+      setOrder({ ...createdOrder, methodId: payMethodId });
       setSuccess(true);
     } catch (err) {
+      console.error('[Booking] Error:', err);
       setError(err.message || 'Đã có lỗi xảy ra. Vui lòng thử lại.');
     } finally {
       setProcessing(false);
@@ -56,17 +104,20 @@ export default function Invoice() {
   };
 
   if (success) {
+    const qrAmount = order?.finalAmount ?? order?.FinalAmount ?? order?.totalAmount ?? order?.TotalAmount ?? totalAmount;
+    const qrCode = order?.bookingCode ?? order?.BookingCode ?? 'BOOKING';
+    const qrUrl = generateQrCodeUrl(qrAmount, qrCode);
     return (
       <div className="invoice-success" id="booking-success">
         <div className="invoice-success__card">
           <div className="invoice-success__icon">✅</div>
           <h2 className="invoice-success__title">Đặt vé thành công!</h2>
-          <p className="invoice-success__subtitle">Cảm ơn bạn đã đặt vé tại CineVerse</p>
+          <p className="invoice-success__subtitle">Cảm ơn bạn đã đặt vé tại CineMiu</p>
 
           <div className="invoice-success__ticket">
             <div className="invoice-success__ticket-header">
-              <span>🎬 CINEVERSE</span>
-              <span className="invoice-success__order-code">{order?.orderCode}</span>
+              <span>🎬 CINEMIU</span>
+              <span className="invoice-success__order-code">{order?.bookingCode}</span>
             </div>
 
             <div className="invoice-success__ticket-body">
@@ -76,28 +127,40 @@ export default function Invoice() {
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Rạp</span>
-                <span>{cinema?.name} • {hall?.name}</span>
+                <span>{(cinema?.name || 'Chưa xác định')} • {(hall?.name || 'Chưa xác định')}</span>
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Suất chiếu</span>
-                <span>{showtime?.showDate?.split('T')[0]} • {showtime?.startTime?.split(':').slice(0, 2).join(':')}</span>
+                <span>{(showtime?.startTime || order?.startTime || order?.StartTime)?.split('T')[0]} • {(showtime?.startTime || order?.startTime || order?.StartTime)?.split('T')[1]?.split(':').slice(0, 2).join(':')}</span>
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Ghế</span>
                 <span className="invoice-success__seat-list">
-                  {selectedSeats.map(s => s.seatCode).join(', ')}
+                  {selectedSeats.length > 0 ? selectedSeats.map(s => s.seatCode).join(', ') : (order?.seatCodes || order?.SeatCodes)}
                 </span>
               </div>
               <div className="invoice-success__ticket-row invoice-success__ticket-total">
                 <span>Tổng thanh toán</span>
-                <strong>{formatPrice(order?.totalAmount || totalAmount)}</strong>
+                <strong>{formatPrice(order?.totalAmount || order?.TotalAmount || order?.finalAmount || order?.FinalAmount || totalAmount)}</strong>
               </div>
             </div>
 
             <div className="invoice-success__ticket-qr">
               <div className="invoice-success__qr-placeholder">
-                <span>📱</span>
-                <small>QR Code</small>
+                {(order?.methodId === 6 || order?.MethodId === 6) ? (
+                  <div className="invoice-success__qr-container">
+                    <img src={qrUrl} alt="QR Code" className="invoice-success__qr-img" />
+                    <div className="invoice-success__bank-info">
+                      <p><strong>Ngân hàng:</strong> {BANK_ID}</p>
+                      <p><strong>STK:</strong> {ACCOUNT_NO}</p>
+                      <p><strong>Chủ tài khoản:</strong> {ACCOUNT_NAME}</p>
+                      <p><strong>Số tiền:</strong> {formatPrice(qrAmount)}</p>
+                      <p><strong>Nội dung:</strong> Đặt vé CineMiu </p>
+                    </div>
+                  </div>
+                ) : (
+                  <span className="invoice-success__pay-method-name">{payMethod.toUpperCase()}</span>
+                )}
               </div>
             </div>
           </div>
@@ -127,10 +190,10 @@ export default function Invoice() {
                 {movie?.posterUrl && <img src={movie.posterUrl} alt="" className="invoice-card__poster" />}
                 <div>
                   <strong className="invoice-card__movie-title">{movie?.title}</strong>
-                  <p>{movie?.durationMin} phút • {movie?.rated || 'P'}</p>
-                  <p>{cinema?.name}</p>
-                  <p>{hall?.name}</p>
-                  <p>{showtime?.showDate?.split('T')[0]} • {showtime?.startTime?.split(':').slice(0, 2).join(':')}</p>
+                  <p>{movie?.durationMins} phút • {movie?.ageRating || 'P'}</p>
+                  <p>{cinema?.cinemaName}</p>
+                  <p>{hall?.hallName}</p>
+                  <p>{showtime?.startTime?.split('T')[0]} • {showtime?.startTime?.split('T')[1]?.split(':').slice(0, 2).join(':')}</p>
                 </div>
               </div>
             </div>
@@ -184,8 +247,8 @@ export default function Invoice() {
                   </thead>
                   <tbody>
                     {selectedProducts.map(p => (
-                      <tr key={p.product.id}>
-                        <td>{p.product.name}</td>
+                      <tr key={p.product.itemId}>
+                        <td>{p.product.itemName}</td>
                         <td>{p.quantity}</td>
                         <td>{formatPrice(p.product.price * p.quantity)}</td>
                       </tr>
@@ -214,6 +277,7 @@ export default function Invoice() {
                   { id: 'vnpay', label: 'VNPay', icon: '🏦', color: '#e21e2c' },
                   { id: 'visa', label: 'Visa / Mastercard', icon: '💳', color: '#1a1f71' },
                   { id: 'atm', label: 'Thẻ ATM nội địa', icon: '🏧', color: '#2ecc71' },
+                  { id: 'qrbank', label: 'Bank QR', icon: '🪙', color: '#1a1f71' },
                 ].map(method => (
                   <button
                     key={method.id}

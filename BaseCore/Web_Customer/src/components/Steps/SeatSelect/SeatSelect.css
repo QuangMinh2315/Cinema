@@ -127,8 +127,12 @@
 }
 
 .seat--vip:hover {
-  background: #a86ec4;
+  background: #f84701;
   transform: scale(1.15);
+}
+
+.seat--vip.seat--selected {
+  background: red;
 }
 
 .seat--couple {
@@ -140,6 +144,11 @@
 .seat--couple:hover {
   background: #f06060;
   transform: scale(1.1);
+}
+
+.seat--couple.seat--selected {
+  transform: none;
+  background: red;
 }
 
 .seat__code {
@@ -170,11 +179,26 @@
   border-radius: 4px 4px 6px 6px;
 }
 
-.seat-legend-box--available { background: var(--seat-available); }
-.seat-legend-box--selected { background: var(--seat-selected); }
-.seat-legend-box--booked { background: var(--seat-booked); opacity: 0.4; }
-.seat-legend-box--vip { background: var(--seat-vip); }
-.seat-legend-box--couple { background: var(--seat-couple); }
+.seat-legend-box--available {
+  background: var(--seat-available);
+}
+
+.seat-legend-box--selected {
+  background: var(--seat-selected);
+}
+
+.seat-legend-box--booked {
+  background: var(--seat-booked);
+  opacity: 0.4;
+}
+
+.seat-legend-box--vip {
+  background: var(--seat-vip);
+}
+
+.seat-legend-box--couple {
+  background: var(--seat-couple);
+}
 
 /* Summary */
 .seat-summary {
@@ -280,6 +304,17 @@
   color: var(--primary);
 }
 
+.seat-summary-error {
+  color: #ff4d4d;
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
+  background: rgba(255, 77, 77, 0.1);
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 77, 77, 0.2);
+  text-align: center;
+}
+
 .seat-summary__btn {
   width: 100%;
   padding: 14px;
@@ -306,6 +341,7 @@
   .seat-select__layout {
     grid-template-columns: 1fr;
   }
+
   .seat-summary {
     position: static;
   }
@@ -315,14 +351,17 @@
   .seat-select__map-area {
     padding: 1rem;
   }
+
   .seat {
     width: 28px;
     height: 28px;
     font-size: 0.55rem;
   }
+
   .seat--couple {
     width: 58px;
   }
+
   .seat-row__seats {
     gap: 3px;
   }

@@ -1,3 +1,6 @@
+/* phần này import css của tailwindcss đúng chưa nhỉ???*/
+@import "tailwindcss";
+
 /* ===== CSS Reset & Variables ===== */
 *,
 *::before,
@@ -9,9 +12,9 @@
 
 :root {
   /* Primary */
-  --primary: #f5c518;
-  --primary-dark: #d4a810;
-  --primary-light: #ffd84d;
+  --primary: #eb1414e0;
+  --primary-dark: #8a0505;
+  --primary-light: #ff4d4d;
 
   /* Backgrounds */
   --bg-primary: #0a0a0f;
@@ -35,10 +38,10 @@
 
   /* Seat Colors */
   --seat-available: #2d2d4a;
-  --seat-selected: #f5c518;
+  --seat-selected: #dd1010;
   --seat-booked: #3a3a3a;
-  --seat-vip: #9b59b6;
-  --seat-couple: #e74c3c;
+  --seat-vip: #ebbd17d8;
+  --seat-couple: #d33ce7dc;
 
   /* Borders */
   --border-color: rgba(255, 255, 255, 0.08);
@@ -101,13 +104,16 @@ button {
   font-size: inherit;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
   font-family: inherit;
   font-size: inherit;
   outline: none;
 }
 
-ul, ol {
+ul,
+ol {
   list-style: none;
 }
 
@@ -115,13 +121,16 @@ ul, ol {
 ::-webkit-scrollbar {
   width: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg-primary);
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--bg-card);
   border-radius: 3px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }
@@ -140,6 +149,7 @@ ul, ol {
   position: relative;
   display: inline-block;
 }
+
 .section-title::after {
   content: '';
   position: absolute;
@@ -153,9 +163,15 @@ ul, ol {
 
 /* Skeleton Loading */
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
 }
+
 .skeleton {
   background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-hover) 50%, var(--bg-card) 75%);
   background-size: 200% 100%;

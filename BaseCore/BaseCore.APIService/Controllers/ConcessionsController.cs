@@ -17,7 +17,7 @@ namespace BaseCore.APIService.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] byte? catId, [FromQuery] bool activeOnly = true)
+        public async Task<IActionResult> GetAll([FromQuery] byte? catId, [FromQuery] byte? categoryId, [FromQuery] bool activeOnly = true)
         {
             var query = _context.CinemaConcessionItems.AsNoTracking();
             if (activeOnly)
@@ -25,9 +25,10 @@ namespace BaseCore.APIService.Controllers
                 query = query.Where(x => x.IsAvailable);
             }
 
-            if (catId.HasValue)
+            var requestedCategoryId = catId ?? categoryId;
+            if (requestedCategoryId.HasValue)
             {
-                query = query.Where(x => x.CatId == catId.Value);
+                query = query.Where(x => x.CatId == requestedCategoryId.Value);
             }
 
             return Ok(await query.OrderBy(x => x.CatId).ThenBy(x => x.ItemName).ToListAsync());
@@ -54,7 +55,10 @@ namespace BaseCore.APIService.Controllers
                 return BadRequest(new { message = "Category already exists" });
             }
 
-            var category = new CinemaConcessionCategory { CatName = dto.CatName.Trim() };
+            var nextId = await _context.CinemaConcessionCategories.AnyAsync()
+                ? (byte)(await _context.CinemaConcessionCategories.MaxAsync(x => x.CatId) + 1)
+                : (byte)1;
+            var category = new CinemaConcessionCategory { CatId = nextId, CatName = dto.CatName.Trim() };
             _context.CinemaConcessionCategories.Add(category);
             await _context.SaveChangesAsync();
             return Ok(category);

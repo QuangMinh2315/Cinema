@@ -11,7 +11,7 @@ namespace BaseCore.Repository
 
             // Used by "dotnet ef" when no startup project host is available.
             var connectionString =
-                "Server=DESKTOP-FNMVI5L;Database=CinemaManagerment;Trusted_Connection=True;TrustServerCertificate=True";
+                "Server=(localdb)\\MSSQLLocalDB;Database=BaseCoreBookingMovie;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=False";
 
             optionsBuilder.UseSqlServer(connectionString);
 

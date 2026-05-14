@@ -123,10 +123,18 @@ export default function LoginPage() {
         </div>
 
         <div className="auth-social">
-          <button className="auth-social-btn auth-social-btn--google" type="button">
+          <button
+            className="auth-social-btn auth-social-btn--google"
+            type="button"
+            onClick={() => window.location.href = 'http://localhost:5000/auth/google'}
+          >
             <span>G</span> Google
           </button>
-          <button className="auth-social-btn auth-social-btn--facebook" type="button">
+          <button
+            className="auth-social-btn auth-social-btn--facebook"
+            type="button"
+            onClick={() => window.location.href = 'http://localhost:5000/auth/facebook'}
+          >
             <span>f</span> Facebook
           </button>
         </div>

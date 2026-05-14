@@ -66,7 +66,7 @@
 .showtime-date-tab--active {
   background: var(--primary) !important;
   border-color: var(--primary) !important;
-  color: #000 !important;
+  color: #fff !important;
   box-shadow: var(--shadow-glow);
 }
 
@@ -87,7 +87,7 @@
 }
 
 .showtime-date-tab--active .showtime-date-tab__num {
-  color: #000;
+  color: #fff;
 }
 
 .showtime-date-tab__month {
@@ -145,13 +145,13 @@
   border-radius: var(--radius-md);
   color: var(--text-primary);
   transition: var(--transition-fast);
-  min-width: 90px;
+  min-width: 100px;
   position: relative;
 }
 
 .showtime-time-btn:not(:disabled):hover {
   border-color: var(--primary);
-  background: rgba(245, 197, 24, 0.08);
+  background: rgba(235, 20, 20, 0.08);
   transform: translateY(-2px);
   box-shadow: var(--shadow-glow);
 }
@@ -159,6 +159,20 @@
 .showtime-time-btn--disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* Seat availability colors */
+.showtime-time-btn--available {
+  border-color: rgba(46, 204, 113, 0.3);
+}
+
+.showtime-time-btn--few-seats {
+  border-color: rgba(230, 126, 34, 0.4);
+}
+
+.showtime-time-btn--sold-out {
+  border-color: rgba(231, 76, 60, 0.3);
+  opacity: 0.5;
 }
 
 .showtime-time-btn__time {
@@ -169,6 +183,27 @@
 .showtime-time-btn__price {
   font-size: 0.7rem;
   color: var(--text-muted);
+}
+
+/* Seat count badge */
+.showtime-time-btn__seats {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--accent-green);
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: rgba(46, 204, 113, 0.1);
+  margin-top: 2px;
+}
+
+.showtime-time-btn__seats--few {
+  color: var(--accent-orange);
+  background: rgba(230, 126, 34, 0.1);
+}
+
+.showtime-time-btn__seats--sold-out {
+  color: var(--accent-red);
+  background: rgba(231, 76, 60, 0.1);
 }
 
 .showtime-time-btn__premiere {
@@ -204,7 +239,7 @@
 
 @media (max-width: 640px) {
   .showtime-time-btn {
-    min-width: 76px;
+    min-width: 85px;
     padding: 10px 14px;
   }
   .showtime-time-btn__time {

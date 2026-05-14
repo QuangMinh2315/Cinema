@@ -25,7 +25,19 @@ namespace BaseCore.APIService.Controllers
                 query = query.Where(x => x.City == city);
             }
 
-            return Ok(await query.OrderBy(x => x.City).ThenBy(x => x.CinemaName).ToListAsync());
+            var results = await query.OrderBy(x => x.City).ThenBy(x => x.CinemaName).ToListAsync();
+            var response = results.Select(x => new
+            {
+                id = x.CinemaId,
+                cinemaId = x.CinemaId,
+                name = x.CinemaName,
+                address = x.Address,
+                city = x.City,
+                district = x.District,
+                imageUrl = x.ImageUrl
+            });
+
+            return Ok(response);
         }
 
         [HttpGet("{id:int}")]
@@ -204,11 +216,25 @@ namespace BaseCore.APIService.Controllers
         [HttpGet("halls/{hallId:int}/seats")]
         public async Task<IActionResult> GetSeats(int hallId)
         {
-            return Ok(await _context.CinemaSeats.AsNoTracking()
+            var seats = await _context.CinemaSeats.AsNoTracking()
                 .Where(x => x.HallId == hallId)
                 .OrderBy(x => x.RowLabel)
                 .ThenBy(x => x.ColNumber)
-                .ToListAsync());
+                .ToListAsync();
+
+            var response = seats.Select(x => new
+            {
+                id = x.SeatId,
+                seatId = x.SeatId,
+                hallId = x.HallId,
+                seatTypeId = x.SeatTypeId,
+                rowLabel = x.RowLabel,
+                colNumber = x.ColNumber,
+                seatCode = x.SeatCode,
+                isActive = x.IsActive
+            });
+
+            return Ok(response);
         }
 
         [HttpPost("halls/{hallId:int}/seats")]

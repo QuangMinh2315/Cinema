@@ -1,49 +1,52 @@
 import { useState, useEffect, useMemo } from 'react';
 import { showtimeApi, cinemaApi, lookupApi } from '../../../services/api';
 import { useBooking } from '../../../context/BookingContext';
+import { useAuth } from '../../../context/AuthContext';
 import './SeatSelect.css';
 
 export default function SeatSelect() {
-  const { showtime, hall, movie, cinema, selectedSeats, toggleSeat, confirmSeats, subtotalTickets } = useBooking();
+  const {
+    showtime, hall, movie, cinema, selectedSeats, toggleSeat, removeSeats, confirmSeats,
+    subtotalTickets, setSessionId, unlockSeats, sessionId: storedSessionId
+  } = useBooking();
+  const { user } = useAuth();
   const [showtimeSeats, setShowtimeSeats] = useState([]);
   const [hallSeats, setHallSeats] = useState([]);
   const [seatTypes, setSeatTypes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!showtime || !hall) return;
     Promise.all([
-      showtimeApi.getById(showtime.id),
-      cinemaApi.getSeats(hall.id),
+      showtimeApi.getById(showtime.showtimeId),
       lookupApi.getAll(),
     ])
-      .then(([stData, seats, lookups]) => {
-        setShowtimeSeats(stData.seats || []);
-        setHallSeats(seats || []);
-        setSeatTypes(lookups.seatTypes || []);
+      .then(([stData, lookups]) => {
+        const seats = stData.seats || [];
+        const types = lookups.seatTypes || [];
+        console.log('[SeatSelect] Total seats:', seats.length);
+        console.log('[SeatSelect] Seat Type Counts:', seats.reduce((acc, s) => {
+          acc[s.seatTypeId] = (acc[s.seatTypeId] || 0) + 1;
+          return acc;
+        }, {}));
+        console.log('[SeatSelect] Seat Type Definitions:', types.map(t => ({ id: t.seatTypeId ?? t.id, name: t.typeName || t.name })));
+        setShowtimeSeats(seats);
+        setSeatTypes(types);
       })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [showtime, hall]);
 
-  // Merge seat info with showtime seat status
+  // Map seat info with showtime seat status
   const seatMap = useMemo(() => {
     const map = {};
-    hallSeats.forEach(s => {
-      map[s.id] = { ...s, status: 'available', showtimeSeatId: null, finalPrice: showtime?.basePrice || 0 };
-    });
-    showtimeSeats.forEach(ss => {
-      if (map[ss.seatId]) {
-        map[ss.seatId] = {
-          ...map[ss.seatId],
-          status: ss.status,
-          showtimeSeatId: ss.id,
-          finalPrice: ss.finalPrice || map[ss.seatId].finalPrice,
-        };
-      }
+    showtimeSeats.forEach(s => {
+      map[s.id] = s;
     });
     return map;
-  }, [hallSeats, showtimeSeats, showtime]);
+  }, [showtimeSeats]);
 
   // Group by rows
   const rows = useMemo(() => {
@@ -58,15 +61,62 @@ export default function SeatSelect() {
 
   const seatTypeMap = useMemo(() => {
     const map = {};
-    seatTypes.forEach(st => { map[st.id] = st; });
+    seatTypes.forEach(st => {
+      const key = st.seatTypeId ?? st.id;
+      if (key != null) {
+        map[key] = st;
+        map[key.toString()] = st;
+      }
+    });
     return map;
   }, [seatTypes]);
+
+  const handleConfirm = async () => {
+    if (selectedSeats.length === 0) return;
+    setProcessing(true);
+    setError('');
+    try {
+      const userId = user?.userId ?? user?.UserId ?? 1;
+      const sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      const seatIds = selectedSeats.map(s => s.seatId);
+      
+      await showtimeApi.lockSeats(showtime.showtimeId, {
+        userId,
+        sessionId,
+        seatIds,
+        minutes: 10
+      });
+      
+      setSessionId(sessionId);
+      confirmSeats();
+    } catch (err) {
+      console.error('[SeatSelect] Lock failed:', err);
+      setError(err.message || 'Ghế bạn chọn vừa có người khác giữ. Vui lòng chọn ghế khác.');
+      
+      // Refresh seats to show updated status
+      const data = await showtimeApi.getById(showtime.showtimeId);
+      const updatedSeats = data.seats || [];
+      setShowtimeSeats(updatedSeats);
+
+      // Find seats that are no longer available and remove them from selection
+      const unavailableSeatIds = updatedSeats
+        .filter(s => s.status !== 'available' && selectedSeats.some(sel => sel.seatId === s.id))
+        .map(s => s.id);
+      
+      if (unavailableSeatIds.length > 0) {
+        removeSeats(unavailableSeatIds);
+      }
+    } finally {
+      setProcessing(false);
+    }
+  };
 
   const handleSeatClick = (seat) => {
     if (seat.status !== 'available') return;
     toggleSeat({
-      id: seat.showtimeSeatId || seat.id,
-      seatId: seat.id,
+      id: seat.seatId,
+      seatId: seat.seatId,
       seatCode: seat.seatCode,
       seatTypeId: seat.seatTypeId,
       finalPrice: seat.finalPrice,
@@ -76,17 +126,32 @@ export default function SeatSelect() {
   };
 
   const isSelected = (seat) => {
-    const seatIdentifier = seat.showtimeSeatId || seat.id;
-    return selectedSeats.some(s => s.id === seatIdentifier);
+    return selectedSeats.some(s => s.id === seat.seatId);
   };
 
   const getSeatClass = (seat) => {
-    if (isSelected(seat)) return 'seat--selected';
-    if (seat.status === 'booked' || seat.status === 'locked') return 'seat--booked';
+    const modifiers = [];
+
+    // Status classes
+    if (isSelected(seat)) modifiers.push('seat--selected');
+    if (seat.status === 'booked' || seat.status === 'locked') {
+      modifiers.push('seat--booked');
+      return modifiers.join(' ');
+    }
+
+    // Type classes
     const type = seatTypeMap[seat.seatTypeId];
-    if (type?.name?.toLowerCase().includes('vip')) return 'seat--vip';
-    if (type?.name?.toLowerCase().includes('couple') || type?.name?.toLowerCase().includes('đôi')) return 'seat--couple';
-    return 'seat--available';
+    const typeName = (type?.typeName || type?.name || '').toLowerCase();
+
+    if (typeName.includes('vip') || typeName.includes('premium') || typeName.includes('sang') || typeName.includes('deluxe')) {
+      modifiers.push('seat--vip');
+    } else if (typeName.includes('sweetbox') || typeName.includes('couple') || typeName.includes('đôi')) {
+      modifiers.push('seat--couple');
+    } else {
+      modifiers.push('seat--available');
+    }
+
+    return modifiers.join(' ');
   };
 
   const formatPrice = (p) => new Intl.NumberFormat('vi-VN').format(p) + 'đ';
@@ -122,7 +187,7 @@ export default function SeatSelect() {
                 <div className="seat-row__seats">
                   {seats.map(seat => (
                     <button
-                      key={seat.id}
+                      key={seat.seatId}
                       className={`seat ${getSeatClass(seat)}`}
                       onClick={() => handleSeatClick(seat)}
                       disabled={seat.status !== 'available' && !isSelected(seat)}
@@ -172,8 +237,8 @@ export default function SeatSelect() {
               {movie?.posterUrl && <img src={movie.posterUrl} alt="" className="seat-summary__poster" />}
               <div>
                 <strong>{movie?.title}</strong>
-                <p>{cinema?.name} • {hall?.name}</p>
-                <p>{showtime?.showDate?.split('T')[0]} • {showtime?.startTime?.split(':').slice(0, 2).join(':')}</p>
+                <p>{cinema?.cinemaName} • {hall?.hallName}</p>
+                <p>{showtime?.startTime?.split('T')[0]} • {showtime?.startTime?.split('T')[1]?.split(':').slice(0, 2).join(':')}</p>
               </div>
             </div>
 
@@ -198,13 +263,15 @@ export default function SeatSelect() {
               <strong>{formatPrice(subtotalTickets)}</strong>
             </div>
 
+            {error && <p className="seat-summary-error">{error}</p>}
+
             <button
               className="seat-summary__btn"
-              onClick={confirmSeats}
-              disabled={selectedSeats.length === 0}
+              onClick={handleConfirm}
+              disabled={selectedSeats.length === 0 || processing}
               id="confirm-seats-btn"
             >
-              Tiếp tục chọn đồ ăn →
+              {processing ? 'Đang giữ ghế...' : 'Tiếp tục chọn đồ ăn →'}
             </button>
           </div>
         </div>

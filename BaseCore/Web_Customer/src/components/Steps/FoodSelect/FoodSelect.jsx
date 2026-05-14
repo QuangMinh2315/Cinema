@@ -23,7 +23,7 @@ export default function FoodSelect() {
   }, []);
 
   const getQuantity = (productId) => {
-    const found = selectedProducts.find(p => p.product.id === productId);
+    const found = selectedProducts.find(p => p.product.itemId === productId);
     return found ? found.quantity : 0;
   };
 
@@ -66,8 +66,8 @@ export default function FoodSelect() {
 
   const formatPrice = (p) => new Intl.NumberFormat('vi-VN').format(p) + 'đ';
 
-  const combos = products.filter(p => p.isCombo);
-  const singles = products.filter(p => !p.isCombo);
+  const combos = products.filter(p => p.catId === 1 || p.itemName.toLowerCase().includes('combo'));
+  const singles = products.filter(p => p.catId !== 1 && !p.itemName.toLowerCase().includes('combo'));
   const totalBeforeDiscount = subtotalTickets + subtotalProducts;
   const finalTotal = totalBeforeDiscount - discountAmount;
 
@@ -91,9 +91,9 @@ export default function FoodSelect() {
                   <div className="food-select__grid">
                     {combos.map(product => (
                       <FoodCard
-                        key={product.id}
+                        key={product.itemId}
                         product={product}
-                        quantity={getQuantity(product.id)}
+                        quantity={getQuantity(product.itemId)}
                         onQtyChange={(qty) => setProductQty(product, qty)}
                         formatPrice={formatPrice}
                       />
@@ -108,9 +108,9 @@ export default function FoodSelect() {
                   <div className="food-select__grid">
                     {singles.map(product => (
                       <FoodCard
-                        key={product.id}
+                        key={product.itemId}
                         product={product}
-                        quantity={getQuantity(product.id)}
+                        quantity={getQuantity(product.itemId)}
                         onQtyChange={(qty) => setProductQty(product, qty)}
                         formatPrice={formatPrice}
                       />
@@ -136,8 +136,8 @@ export default function FoodSelect() {
 
             <div className="food-summary__section">
               <h4>🎬 {movie?.title}</h4>
-              <p>{cinema?.name} • {hall?.name}</p>
-              <p>{showtime?.showDate?.split('T')[0]} • {showtime?.startTime?.split(':').slice(0, 2).join(':')}</p>
+              <p>{cinema?.cinemaName} • {hall?.hallName}</p>
+              <p>{showtime?.startTime?.split('T')[0]} • {showtime?.startTime?.split('T')[1]?.split(':').slice(0, 2).join(':')}</p>
             </div>
 
             <div className="food-summary__section">
@@ -153,8 +153,8 @@ export default function FoodSelect() {
               <div className="food-summary__section">
                 <h4>🍿 Đồ ăn</h4>
                 {selectedProducts.map(p => (
-                  <div key={p.product.id} className="food-summary__product-row">
-                    <span>{p.product.name} x{p.quantity}</span>
+                  <div key={p.product.itemId} className="food-summary__product-row">
+                    <span>{p.product.itemName} x{p.quantity}</span>
                     <span>{formatPrice(p.product.price * p.quantity)}</span>
                   </div>
                 ))}
@@ -228,20 +228,21 @@ export default function FoodSelect() {
 }
 
 function FoodCard({ product, quantity, onQtyChange, formatPrice }) {
+  const isCombo = product.catId === 1 || product.itemName?.toLowerCase().includes('combo');
   return (
-    <div className={`food-card ${quantity > 0 ? 'food-card--selected' : ''}`} id={`food-${product.id}`}>
+    <div className={`food-card ${quantity > 0 ? 'food-card--selected' : ''}`} id={`food-${product.itemId}`}>
       <div className="food-card__img">
         {product.imageUrl ? (
-          <img src={product.imageUrl} alt={product.name} loading="lazy" />
+          <img src={product.imageUrl} alt={product.itemName} loading="lazy" />
         ) : (
           <div className="food-card__img-placeholder">
-            {product.isCombo ? '🍿' : '🥤'}
+            {isCombo ? '🍿' : '🥤'}
           </div>
         )}
-        {product.isCombo && <span className="food-card__combo-badge">COMBO</span>}
+        {isCombo && <span className="food-card__combo-badge">COMBO</span>}
       </div>
       <div className="food-card__body">
-        <h4 className="food-card__name">{product.name}</h4>
+        <h4 className="food-card__name">{product.itemName}</h4>
         {product.description && (
           <p className="food-card__desc">{product.description}</p>
         )}

@@ -1,12 +1,25 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using BaseCore.APIService.Data;
 using BaseCore.Repository;
+using BaseCore.Services;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
+
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "DataProtectionKeys")));
+
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IShowtimeService, ShowtimeService>();
 var foodClientPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "BaseCore.Food"));
 
 // Add services to the container
@@ -14,6 +27,7 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+        options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
     });
 
 builder.Services.AddEndpointsApiExplorer();
@@ -65,9 +79,19 @@ builder.Services.AddCors(options =>
 
 
 
+var connectionString = builder.Configuration.GetConnectionString("ConnectedDb")
+    ?? "Server=(localdb)\\MSSQLLocalDB;Database=BaseCoreBookingMovie;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=False";
+var useInMemoryDatabase = builder.Configuration.GetValue("UseInMemoryDatabase", true);
 builder.Services.AddDbContext<MySqlDbContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("ConnectedDb"));
+    if (useInMemoryDatabase)
+    {
+        options.UseInMemoryDatabase("BaseCoreBookingMovie");
+    }
+    else
+    {
+        options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure());
+    }
 });
 
 
@@ -92,6 +116,8 @@ builder.Services.AddAuthentication(x =>
 });
 
 var app = builder.Build();
+
+await CinemaDemoSeeder.SeedAsync(app.Services);
 
 // Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
