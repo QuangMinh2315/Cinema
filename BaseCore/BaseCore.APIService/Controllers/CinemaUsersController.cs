@@ -75,6 +75,64 @@ namespace BaseCore.APIService.Controllers
             await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetById), new { id = user.UserId }, user);
         }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(int id, [FromBody] CinemaUserDto dto)
+        {
+            var user = await _context.CinemaUsers.FindAsync(id);
+            if (user == null)
+            {
+                return NotFound(new { message = "User not found" });
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.FullName) || string.IsNullOrWhiteSpace(dto.Email))
+            {
+                return BadRequest(new { message = "FullName and Email are required" });
+            }
+
+            if (await _context.CinemaUsers.AnyAsync(x => x.UserId != id && x.Email == dto.Email))
+            {
+                return BadRequest(new { message = "Email already exists" });
+            }
+
+            user.RoleId = dto.RoleId ?? user.RoleId;
+            user.FullName = dto.FullName;
+            user.Email = dto.Email;
+            user.Phone = dto.Phone;
+            user.AvatarUrl = dto.AvatarUrl;
+            user.DateOfBirth = dto.DateOfBirth;
+            user.Gender = dto.Gender;
+            user.IsActive = dto.IsActive ?? user.IsActive;
+            user.UpdatedAt = DateTime.UtcNow;
+
+            if (!string.IsNullOrWhiteSpace(dto.PasswordHash))
+            {
+                user.PasswordHash = dto.PasswordHash;
+            }
+            else if (!string.IsNullOrWhiteSpace(dto.Password))
+            {
+                user.PasswordHash = TokenHelper.HashPasswordForStorage(dto.Password);
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(user);
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var user = await _context.CinemaUsers.FindAsync(id);
+            if (user == null)
+            {
+                return NotFound(new { message = "User not found" });
+            }
+
+            user.IsActive = false;
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "User deactivated" });
+        }
     }
 
     public class CinemaUserDto

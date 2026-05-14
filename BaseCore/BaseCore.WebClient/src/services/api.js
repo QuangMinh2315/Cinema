@@ -5,6 +5,7 @@ const API_BASE_URL = '/api';
 // Create axios instance
 const api = axios.create({
     baseURL: API_BASE_URL,
+    timeout: 8000,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -37,17 +38,119 @@ api.interceptors.response.use(
 
 // Auth API
 export const authApi = {
-    login: (username, password) => api.post('/auth/login', { username, password }),
+    login: (email, password) => api.post('/auth/login', { email, password }),
     register: (data) => api.post('/auth/register', data),
 };
 
 // User API
 export const userApi = {
-    getAll: (params) => api.get('/users', { params }),
-    getById: (id) => api.get(`/users/${id}`),
-    create: (data) => api.post('/users', data),
-    update: (id, data) => api.put(`/users/${id}`, data),
-    delete: (id) => api.delete(`/users/${id}`),
+    getAll: (params) => api.get('/cinema-users', { params }),
+    getById: (id) => api.get(`/cinema-users/${id}`),
+    create: (data) => api.post('/cinema-users', data),
+    update: (id, data) => api.put(`/cinema-users/${id}`, data),
+    delete: (id) => api.delete(`/cinema-users/${id}`),
+
+     getHalls: (cinemaId) => api.get(`/cinemas/${cinemaId}/halls`),
+    createHall: (cinemaId, data) => api.post(`/cinemas/${cinemaId}/halls`, data),
+    updateHall: (hallId, data) => api.put(`/cinemas/halls/${hallId}`, data),
+};
+
+export const cinemaLookupApi = {
+    getAll: () => api.get('/cinema-lookups'),
+};
+
+export const movieApi = {
+    getAll: (params) => api.get('/movies', { params }),
+    getById: (id) => api.get(`/movies/${id}`),
+    create: (data) => api.post('/movies', data),
+    update: (id, data) => api.put(`/movies/${id}`, data),
+    delete: (id) => api.delete(`/movies/${id}`),
+};
+
+export const cinemaApi = {
+    getAll: (params) => api.get('/cinemas', { params }),
+    getById: (id) => api.get(`/cinemas/${id}`),
+    create: (data) => api.post('/cinemas', data),
+    update: (id, data) => api.put(`/cinemas/${id}`, data),
+    delete: (id) => api.delete(`/cinemas/${id}`),
+    getHalls: (cinemaId) => api.get(`/cinemas/${cinemaId}/halls`),
+    createHall: (cinemaId, data) => api.post(`/cinemas/${cinemaId}/halls`, data),
+    updateHall: (hallId, data) => api.put(`/cinemas/halls/${hallId}`, data),
+    deleteHall: (hallId) => api.delete(`/cinemas/halls/${hallId}`),
+    getHallSeats: (hallId) => api.get(`/cinemas/halls/${hallId}/seats`),
+    updateHallSeats: (hallId, data) => api.put(`/cinemas/halls/${hallId}/seats`, data),
+};
+
+export const showtimeApi = {
+    getAll: (params) => api.get('/showtimes', { params }),
+    getById: (id) => api.get(`/showtimes/${id}`),
+    create: (data) => api.post('/showtimes', data),
+    update: (id, data) => api.put(`/showtimes/${id}`, data),
+    delete: (id) => api.delete(`/showtimes/${id}`),
+};
+
+export const ticketPriceApi = {
+    getAll: (params) => api.get('/ticket-prices', { params }),
+    create: (data) => api.post('/ticket-prices', data),
+    update: (id, data) => api.put(`/ticket-prices/${id}`, data),
+    delete: (id) => api.delete(`/ticket-prices/${id}`),
+};
+
+export const revenueApi = {
+    getRevenue: (params) => api.get('/reports/revenue', { params }),
+    getSystemRevenue: (params) => api.get('/reports/revenue', { params }),
+    getCinemaRevenue: (cinemaId, params) => api.get('/reports/revenue', { params: { ...params, cinemaId } }),
+};
+
+export const bookingAdminApi = {
+    getAll: (params) => api.get('/bookings', { params }),
+    getById: (id) => api.get(`/bookings/${id}`),
+    getByCode: (code) => api.get(`/bookings/code/${encodeURIComponent(code)}`),
+    cancel: (id, data) => api.post(`/bookings/${id}/cancel`, data),
+    checkIn: (id, data) => api.post(`/bookings/${id}/check-in`, data),
+};
+
+export const concessionApi = {
+    getAll: (params) => api.get('/concessions', { params }),
+    create: (data) => api.post('/concessions', data),
+    update: (id, data) => api.put(`/concessions/${id}`, data),
+    delete: (id) => api.delete(`/concessions/${id}`),
+    getCategories: () => api.get('/concessions/categories'),
+    createCategory: (data) => api.post('/concessions/categories', data),
+    updateCategory: (id, data) => api.put(`/concessions/categories/${id}`, data),
+    deleteCategory: (id) => api.delete(`/concessions/categories/${id}`),
+};
+
+export const promotionApi = {
+    getAll: (params) => api.get('/promotions', { params }),
+    getById: (id) => api.get(`/promotions/${id}`),
+    getByCode: (code) => api.get(`/promotions/${encodeURIComponent(code)}`),
+    create: (data) => api.post('/promotions', data),
+    update: (id, data) => api.put(`/promotions/${id}`, data),
+    delete: (id) => api.delete(`/promotions/${id}`),
+};
+
+export const reviewApi = {
+    getAll: (params) => api.get('/reviews', { params }),
+    updateVisibility: (id, data) => api.put(`/reviews/${id}/visibility`, data),
+    reply: (id, data) => api.post(`/reviews/${id}/reply`, data),
+    delete: (id) => api.delete(`/reviews/${id}`),
+};
+
+export const notificationApi = {
+    getAll: (params) => api.get('/notifications', { params }),
+    create: (data) => api.post('/notifications', data),
+    markRead: (id, data) => api.put(`/notifications/${id}/read`, data),
+    delete: (id) => api.delete(`/notifications/${id}`),
+};
+
+export const adminSystemApi = {
+    getSummary: () => api.get('/admin-system/summary'),
+    getSessions: () => api.get('/admin-system/sessions'),
+    createRole: (data) => api.post('/admin-system/roles', data),
+    updateRole: (id, data) => api.put(`/admin-system/roles/${id}`, data),
+    deleteRole: (id) => api.delete(`/admin-system/roles/${id}`),
+    deleteSession: (sessionId) => api.delete(`/admin-system/sessions/${encodeURIComponent(sessionId)}`),
 };
 
 // Product API

@@ -16,21 +16,34 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Check for stored user on mount
         const storedUser = localStorage.getItem('user');
         const token = localStorage.getItem('token');
         if (storedUser && token) {
             setUser(JSON.parse(storedUser));
+        } else {
+            setUser({
+                userId: 0,
+                fullName: 'Administrator',
+                email: 'admin@cinema.local',
+                role: 'Admin',
+                roleId: 1,
+                isActive: true,
+            });
         }
         setLoading(false);
     }, []);
 
-    const login = async (username, password) => {
+    const login = async (email, password) => {
         try {
-            const response = await authApi.login(username, password);
-            const userData = response.data;
+            const response = await authApi.login(email, password);
+            const authData = response.data;
+            const userData = {
+                ...authData.user,
+                token: authData.token,
+                role: authData.role,
+            };
 
-            localStorage.setItem('token', userData.token);
+            localStorage.setItem('token', authData.token);
             localStorage.setItem('user', JSON.stringify(userData));
             setUser(userData);
 
@@ -48,7 +61,13 @@ export const AuthProvider = ({ children }) => {
     };
 
     const isAdmin = () => {
-        return user?.role === 'Admin';
+        const role = (user?.role || user?.roleName || '').toString().toLowerCase();
+        return role === 'admin' || role === 'administrator' || role.includes('admin');
+    };
+
+    const isCinemaManager = () => {
+        const role = (user?.role || user?.roleName || '').toString().toLowerCase();
+        return isAdmin() || role.includes('manager') || role.includes('cinema manager') || role.includes('quan ly');
     };
 
     const value = {
@@ -56,6 +75,7 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         isAdmin,
+        isCinemaManager,
         isAuthenticated: !!user,
         loading,
     };

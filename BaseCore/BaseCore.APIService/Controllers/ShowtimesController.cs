@@ -79,6 +79,16 @@ namespace BaseCore.APIService.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] ShowtimeDto dto)
         {
+            if (!await _context.CinemaMovies.AnyAsync(x => x.MovieId == dto.MovieId))
+            {
+                return BadRequest(new { message = "Movie not found" });
+            }
+
+            if (!await _context.CinemaHalls.AnyAsync(x => x.HallId == dto.HallId))
+            {
+                return BadRequest(new { message = "Hall not found" });
+            }
+
             var showtime = new CinemaShowtime
             {
                 MovieId = dto.MovieId,
@@ -94,6 +104,57 @@ namespace BaseCore.APIService.Controllers
             _context.CinemaShowtimes.Add(showtime);
             await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetById), new { id = showtime.ShowtimeId }, showtime);
+        }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(int id, [FromBody] ShowtimeDto dto)
+        {
+            var showtime = await _context.CinemaShowtimes.FindAsync(id);
+            if (showtime == null)
+            {
+                return NotFound(new { message = "Showtime not found" });
+            }
+
+            if (!await _context.CinemaMovies.AnyAsync(x => x.MovieId == dto.MovieId))
+            {
+                return BadRequest(new { message = "Movie not found" });
+            }
+
+            if (!await _context.CinemaHalls.AnyAsync(x => x.HallId == dto.HallId))
+            {
+                return BadRequest(new { message = "Hall not found" });
+            }
+
+            showtime.MovieId = dto.MovieId;
+            showtime.HallId = dto.HallId;
+            showtime.StartTime = dto.StartTime;
+            showtime.EndTime = dto.EndTime;
+            showtime.LanguageType = dto.LanguageType ?? showtime.LanguageType;
+            showtime.IsSpecial = dto.IsSpecial;
+            showtime.Status = dto.Status ?? showtime.Status;
+
+            await _context.SaveChangesAsync();
+            return Ok(showtime);
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var showtime = await _context.CinemaShowtimes.FindAsync(id);
+            if (showtime == null)
+            {
+                return NotFound(new { message = "Showtime not found" });
+            }
+
+            if (await _context.CinemaBookings.AnyAsync(x => x.ShowtimeId == id && x.Status != "cancelled"))
+            {
+                return BadRequest(new { message = "Cannot delete showtime because it has bookings" });
+            }
+
+            _context.CinemaSeatLocks.RemoveRange(_context.CinemaSeatLocks.Where(x => x.ShowtimeId == id));
+            _context.CinemaShowtimes.Remove(showtime);
+            await _context.SaveChangesAsync();
+            return NoContent();
         }
 
         [HttpPost("{id:int}/locks")]

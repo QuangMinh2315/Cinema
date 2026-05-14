@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 const Login = () => {
-    const [username, setUsername] = useState('');
+    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
@@ -15,7 +15,7 @@ const Login = () => {
         setError('');
         setLoading(true);
 
-        const result = await login(username, password);
+        const result = await login(email, password);
 
         if (result.success) {
             navigate('/');
@@ -30,11 +30,11 @@ const Login = () => {
         <div className="login-page" style={{ minHeight: '100vh' }}>
             <div className="login-box">
                 <div className="login-logo">
-                    <a href="/">BaseCore Sales</a>
+                    <a href="/">Đặt Vé Rạp Phim</a>
                 </div>
                 <div className="card">
                     <div className="card-body login-card-body">
-                        <p className="login-box-msg">Sign in to start your session</p>
+                        <p className="login-box-msg">Đăng nhập để bắt đầu phiên làm việc</p>
 
                         {error && (
                             <div className="alert alert-danger alert-dismissible">
@@ -48,11 +48,11 @@ const Login = () => {
                         <form onSubmit={handleSubmit}>
                             <div className="input-group mb-3">
                                 <input
-                                    type="text"
+                                    type="email"
                                     className="form-control"
-                                    placeholder="Username"
-                                    value={username}
-                                    onChange={(e) => setUsername(e.target.value)}
+                                    placeholder="Email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
                                     required
                                 />
                                 <div className="input-group-append">
@@ -65,7 +65,7 @@ const Login = () => {
                                 <input
                                     type="password"
                                     className="form-control"
-                                    placeholder="Password"
+                                    placeholder="Mật khẩu"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
@@ -80,7 +80,7 @@ const Login = () => {
                                 <div className="col-8">
                                     <div className="icheck-primary">
                                         <input type="checkbox" id="remember" />
-                                        <label htmlFor="remember">Remember Me</label>
+                                        <label htmlFor="remember">Ghi nhớ đăng nhập</label>
                                     </div>
                                 </div>
                                 <div className="col-4">
@@ -91,7 +91,7 @@ const Login = () => {
                                     >
                                         {loading ? (
                                             <span className="spinner-border spinner-border-sm"></span>
-                                        ) : 'Sign In'}
+                                        ) : 'Đăng nhập'}
                                     </button>
                                 </div>
                             </div>

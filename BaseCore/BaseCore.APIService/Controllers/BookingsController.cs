@@ -16,6 +16,103 @@ namespace BaseCore.APIService.Controllers
             _context = context;
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetAll(
+            [FromQuery] string? keyword,
+            [FromQuery] string? status,
+            [FromQuery] int? cinemaId,
+            [FromQuery] DateTime? date,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 100)
+        {
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 500);
+
+            var query =
+                from booking in _context.CinemaBookings.AsNoTracking()
+                join user in _context.CinemaUsers.AsNoTracking() on booking.UserId equals user.UserId
+                join showtime in _context.CinemaShowtimes.AsNoTracking() on booking.ShowtimeId equals showtime.ShowtimeId
+                join movie in _context.CinemaMovies.AsNoTracking() on showtime.MovieId equals movie.MovieId
+                join hall in _context.CinemaHalls.AsNoTracking() on showtime.HallId equals hall.HallId
+                join cinema in _context.Cinemas.AsNoTracking() on hall.CinemaId equals cinema.CinemaId
+                select new { booking, user, showtime, movie, hall, cinema };
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                var search = keyword.Trim().ToLower();
+                query = query.Where(x =>
+                    x.booking.BookingCode.ToLower().Contains(search) ||
+                    x.user.FullName.ToLower().Contains(search) ||
+                    x.user.Email.ToLower().Contains(search) ||
+                    (x.user.Phone != null && x.user.Phone.Contains(search)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                query = query.Where(x => x.booking.Status == status);
+            }
+
+            if (cinemaId.HasValue)
+            {
+                query = query.Where(x => x.cinema.CinemaId == cinemaId.Value);
+            }
+
+            if (date.HasValue)
+            {
+                var day = date.Value.Date;
+                var nextDay = day.AddDays(1);
+                query = query.Where(x => x.booking.CreatedAt >= day && x.booking.CreatedAt < nextDay);
+            }
+
+            var total = await query.CountAsync();
+            var items = await query
+                .OrderByDescending(x => x.booking.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(x => new
+                {
+                    x.booking.BookingId,
+                    x.booking.BookingCode,
+                    x.booking.UserId,
+                    x.user.FullName,
+                    x.user.Email,
+                    x.user.Phone,
+                    x.booking.ShowtimeId,
+                    x.booking.TotalAmount,
+                    x.booking.DiscountAmount,
+                    x.booking.FinalAmount,
+                    x.booking.Status,
+                    x.booking.BookingChannel,
+                    x.booking.CreatedAt,
+                    x.booking.ConfirmedAt,
+                    x.booking.CancelledAt,
+                    x.booking.CancelReason,
+                    MovieTitle = x.movie.Title,
+                    CinemaName = x.cinema.CinemaName,
+                    HallName = x.hall.HallName,
+                    x.showtime.StartTime,
+                    x.showtime.EndTime,
+                    TicketCount = _context.CinemaTickets.Count(t => t.BookingId == x.booking.BookingId),
+                    UsedTicketCount = _context.CinemaTickets.Count(t => t.BookingId == x.booking.BookingId && t.IsUsed)
+                })
+                .ToListAsync();
+
+            return Ok(new { total, items });
+        }
+
+        [HttpGet("code/{code}")]
+        public async Task<IActionResult> GetByCode(string code)
+        {
+            var bookingId = await _context.CinemaBookings.AsNoTracking()
+                .Where(x => x.BookingCode == code)
+                .Select(x => (int?)x.BookingId)
+                .FirstOrDefaultAsync();
+
+            return bookingId.HasValue
+                ? await GetById(bookingId.Value)
+                : NotFound(new { message = "Booking not found" });
+        }
+
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -178,6 +275,68 @@ namespace BaseCore.APIService.Controllers
             await _context.SaveChangesAsync();
             return Ok(booking);
         }
+
+        [HttpPost("{id:int}/check-in")]
+        public async Task<IActionResult> CheckIn(int id, [FromBody] TicketCheckInDto dto)
+        {
+            var booking = await _context.CinemaBookings.FirstOrDefaultAsync(x => x.BookingId == id);
+            if (booking == null)
+            {
+                return NotFound(new { message = "Booking not found" });
+            }
+
+            if (booking.Status == "cancelled")
+            {
+                return BadRequest(new { message = "Booking has been cancelled" });
+            }
+
+            var ticketsQuery = _context.CinemaTickets.Where(x => x.BookingId == id);
+            if (dto.TicketId.HasValue)
+            {
+                ticketsQuery = ticketsQuery.Where(x => x.TicketId == dto.TicketId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(dto.QrCode))
+            {
+                var qrCode = dto.QrCode.Trim();
+                ticketsQuery = ticketsQuery.Where(x => x.QrCode == qrCode);
+            }
+
+            var tickets = await ticketsQuery.ToListAsync();
+            if (tickets.Count == 0)
+            {
+                return NotFound(new { message = "Ticket not found for this booking" });
+            }
+
+            var usedTickets = tickets.Where(x => x.IsUsed).ToList();
+            if (usedTickets.Count > 0)
+            {
+                return Conflict(new
+                {
+                    message = "Ticket has already been checked in",
+                    tickets = usedTickets.Select(x => new { x.TicketId, x.QrCode, x.UsedAt, x.CheckedBy })
+                });
+            }
+
+            var now = DateTime.UtcNow;
+            foreach (var ticket in tickets)
+            {
+                ticket.IsUsed = true;
+                ticket.UsedAt = now;
+                ticket.CheckedBy = dto.CheckedBy;
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new
+            {
+                message = "Check-in successful",
+                booking.BookingId,
+                booking.BookingCode,
+                checkedAt = now,
+                checkedTicketCount = tickets.Count,
+                tickets = tickets.Select(x => new { x.TicketId, x.QrCode, x.IsUsed, x.UsedAt, x.CheckedBy })
+            });
+        }
     }
 
     public class CreateBookingDto
@@ -220,5 +379,12 @@ namespace BaseCore.APIService.Controllers
     public class CancelBookingDto
     {
         public string? Reason { get; set; }
+    }
+
+    public class TicketCheckInDto
+    {
+        public int? TicketId { get; set; }
+        public string? QrCode { get; set; }
+        public int? CheckedBy { get; set; }
     }
 }

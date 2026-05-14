@@ -1,56 +1,146 @@
-import React, { useState, useEffect } from 'react';
-import { productApi, userApi, categoryApi } from '../services/api';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { cinemaApi, movieApi, showtimeApi, userApi } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+
+const formatNumber = (value) => Number(value || 0).toLocaleString('vi-VN');
+
+const StatCard = ({ title, value, icon, to, tone, meta }) => {
+    const content = (
+        <>
+            <div>
+                <h3>{formatNumber(value)}</h3>
+                <p>{title}</p>
+                <small>
+                    {meta}
+                    <i className="fas fa-arrow-right"></i>
+                </small>
+            </div>
+            <span className="admin-stat-icon">
+                <i className={`fas ${icon}`}></i>
+            </span>
+        </>
+    );
+
+    const className = `admin-stat-card admin-stat-${tone}`;
+
+    return to ? (
+        <Link to={to} className={className}>
+            {content}
+        </Link>
+    ) : (
+        <div className={className}>{content}</div>
+    );
+};
+
+const QuickAction = ({ to, icon, title, description }) => (
+    <Link to={to} className="admin-action-card">
+        <span className="admin-action-icon">
+            <i className={`fas ${icon}`}></i>
+        </span>
+        <span className="admin-action-text">
+            <strong>{title}</strong>
+            <span>{description}</span>
+        </span>
+    </Link>
+);
+
+const ScopePanel = ({ title, subtitle, icon, items }) => (
+    <div className="admin-panel">
+        <div className="admin-panel-header">
+            <span className="admin-panel-icon">
+                <i className={`fas ${icon}`}></i>
+            </span>
+            <div>
+                <h3>{title}</h3>
+                <p>{subtitle}</p>
+            </div>
+        </div>
+        <div className="admin-panel-body">
+            <ul className="admin-scope-list">
+                {items.map((item) => (
+                    <li key={item}>
+                        <i className="fas fa-check-circle"></i>
+                        <span>{item}</span>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </div>
+);
 
 const Dashboard = () => {
     const [stats, setStats] = useState({
-        products: 0,
-        categories: 0,
+        movies: 0,
+        cinemas: 0,
+        todayShowtimes: 0,
         users: 0,
     });
     const [loading, setLoading] = useState(true);
-    const { isAdmin } = useAuth();
+    const [loadWarning, setLoadWarning] = useState('');
+    const { isAdmin, isCinemaManager, user } = useAuth();
+    const displayName = user?.fullName || user?.name || user?.username || user?.email || 'Quản trị viên';
+    const todayLabel = new Intl.DateTimeFormat('vi-VN', {
+        weekday: 'long',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+    }).format(new Date());
 
     useEffect(() => {
         loadStats();
     }, []);
 
     const loadStats = async () => {
-        try {
-            const [productsRes, categoriesRes] = await Promise.all([
-                productApi.getAll(),
-                categoryApi.getAll(),
-            ]);
+        setLoading(true);
+        setLoadWarning('');
 
-            let usersCount = 0;
-            if (isAdmin()) {
-                try {
-                    const usersRes = await userApi.getAll({ page: 1, pageSize: 1 });
-                    usersCount = usersRes.data.totalCount || 0;
-                } catch (e) {
-                    console.log('Cannot fetch users count');
-                }
-            }
+        const today = new Date().toISOString().substring(0, 10);
+        const results = await Promise.allSettled([
+            movieApi.getAll({ page: 1, pageSize: 1 }),
+            cinemaApi.getAll(),
+            showtimeApi.getAll({ date: today }),
+            isAdmin() ? userApi.getAll({ page: 1, pageSize: 1 }) : Promise.resolve({ data: { totalCount: 0 } }),
+        ]);
 
-            setStats({
-                products: productsRes.data?.totalCount || productsRes.data?.items?.length || productsRes.data?.length || 0,
-                categories: categoriesRes.data?.length || 0,
-                users: usersCount,
-            });
-        } catch (error) {
-            console.error('Failed to load stats:', error);
-        } finally {
-            setLoading(false);
+        const [moviesRes, cinemasRes, showtimesRes, usersRes] = results;
+        const hasFailure = results.some((item) => item.status === 'rejected');
+
+        setStats({
+            movies: moviesRes.status === 'fulfilled'
+                ? moviesRes.value.data?.totalCount || moviesRes.value.data?.items?.length || moviesRes.value.data?.length || 0
+                : 0,
+            cinemas: cinemasRes.status === 'fulfilled'
+                ? cinemasRes.value.data?.length || cinemasRes.value.data?.items?.length || 0
+                : 0,
+            todayShowtimes: showtimesRes.status === 'fulfilled'
+                ? showtimesRes.value.data?.length || showtimesRes.value.data?.items?.length || 0
+                : 0,
+            users: usersRes.status === 'fulfilled'
+                ? usersRes.value.data?.totalCount || usersRes.value.data?.items?.length || usersRes.value.data?.length || 0
+                : 0,
+        });
+
+        if (hasFailure) {
+            setLoadWarning('Một số chỉ số chưa tải được từ API. Vui lòng kiểm tra backend hoặc kết nối cơ sở dữ liệu.');
         }
+
+        setLoading(false);
     };
 
     return (
         <div className="content-wrapper">
-            <div className="content-header">
+            <div className="content-header admin-page-header">
                 <div className="container-fluid">
-                    <div className="row mb-2">
-                        <div className="col-sm-6">
-                            <h1 className="m-0">Dashboard</h1>
+                    <div className="admin-page-title">
+                        <div>
+                            <p className="admin-eyebrow">Bảng điều khiển</p>
+                            <h1>Tổng quan vận hành</h1>
+                            <span>Xin chào {displayName}, đây là tình hình rạp phim hôm nay.</span>
+                        </div>
+                        <div className="admin-date-pill">
+                            <i className="fas fa-calendar-day"></i>
+                            <span>{todayLabel}</span>
                         </div>
                     </div>
                 </div>
@@ -58,84 +148,160 @@ const Dashboard = () => {
 
             <section className="content">
                 <div className="container-fluid">
+                    {loadWarning && <div className="alert alert-warning">{loadWarning}</div>}
+
                     {loading ? (
-                        <div className="text-center py-5">
+                        <div className="admin-loading">
                             <div className="spinner-border text-primary" role="status">
-                                <span className="sr-only">Loading...</span>
+                                <span className="sr-only">Đang tải...</span>
                             </div>
                         </div>
                     ) : (
-                        <div className="row">
-                            <div className="col-lg-3 col-6">
-                                <div className="small-box bg-info">
-                                    <div className="inner">
-                                        <h3>{stats.products}</h3>
-                                        <p>Products</p>
-                                    </div>
-                                    <div className="icon">
-                                        <i className="fas fa-box"></i>
-                                    </div>
-                                    <a href="/products" className="small-box-footer">
-                                        More info <i className="fas fa-arrow-circle-right"></i>
-                                    </a>
+                        <>
+                            <div className="row admin-stat-grid mb-4">
+                                <div className="col-xl-3 col-md-6 col-12">
+                                    <StatCard
+                                        title="Phim"
+                                        value={stats.movies}
+                                        icon="fa-film"
+                                        tone="teal"
+                                        to={isAdmin() ? '/admin/movies' : undefined}
+                                        meta={isAdmin() ? 'Quản lý danh mục' : 'Đang theo dõi'}
+                                    />
                                 </div>
+                                <div className="col-xl-3 col-md-6 col-12">
+                                    <StatCard
+                                        title="Chi nhánh rạp"
+                                        value={stats.cinemas}
+                                        icon="fa-building"
+                                        tone="green"
+                                        to={isAdmin() ? '/admin/cinemas' : undefined}
+                                        meta={isAdmin() ? 'Xem chi nhánh' : 'Đang hoạt động'}
+                                    />
+                                </div>
+                                {isCinemaManager() && (
+                                    <div className="col-xl-3 col-md-6 col-12">
+                                        <StatCard
+                                            title="Lịch chiếu hôm nay"
+                                            value={stats.todayShowtimes}
+                                            icon="fa-calendar-check"
+                                            tone="blue"
+                                            to="/manager"
+                                            meta="Điều phối lịch"
+                                        />
+                                    </div>
+                                )}
+                                {isAdmin() && (
+                                    <div className="col-xl-3 col-md-6 col-12">
+                                        <StatCard
+                                            title="Người dùng"
+                                            value={stats.users}
+                                            icon="fa-users"
+                                            tone="amber"
+                                            to="/users"
+                                            meta="Phân quyền"
+                                        />
+                                    </div>
+                                )}
                             </div>
-                            <div className="col-lg-3 col-6">
-                                <div className="small-box bg-success">
-                                    <div className="inner">
-                                        <h3>{stats.categories}</h3>
-                                        <p>Categories</p>
+
+                            <div className="row mb-4">
+                                <div className="col-xl-8 col-12 mb-4 mb-xl-0">
+                                    <div className="admin-panel">
+                                        <div className="admin-panel-header">
+                                            <span className="admin-panel-icon">
+                                                <i className="fas fa-bolt"></i>
+                                            </span>
+                                            <div>
+                                                <h2>Thao tác nhanh</h2>
+                                                <p>Mở nhanh các khu vực quản trị thường dùng.</p>
+                                            </div>
+                                        </div>
+                                        <div className="admin-panel-body">
+                                            <div className="admin-action-grid">
+                                                {isAdmin() && (
+                                                    <>
+                                                        <QuickAction to="/admin/movies" icon="fa-film" title="Phim" description="Cập nhật thông tin và trạng thái phim" />
+                                                        <QuickAction to="/admin/cinemas" icon="fa-building" title="Chi nhánh rạp" description="Quản lý rạp và phòng chiếu" />
+                                                        <QuickAction to="/users" icon="fa-user-shield" title="Người dùng" description="Tài khoản, vai trò và phân quyền" />
+                                                        <QuickAction to="/admin/revenue" icon="fa-chart-line" title="Doanh thu" description="Xem báo cáo toàn hệ thống" />
+                                                    </>
+                                                )}
+                                                {isCinemaManager() && (
+                                                    <>
+                                                        <QuickAction to="/manager/showtimes" icon="fa-clock" title="Lịch chiếu" description="Tạo và điều chỉnh suất chiếu" />
+                                                        <QuickAction to="/manager/ticket-prices" icon="fa-tags" title="Giá vé" description="Thiết lập giá theo giờ và ngày" />
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="icon">
-                                        <i className="fas fa-tags"></i>
-                                    </div>
-                                    <a href="/categories" className="small-box-footer">
-                                        More info <i className="fas fa-arrow-circle-right"></i>
-                                    </a>
                                 </div>
+
+                                {/* <div className="col-xl-4 col-12">
+                                    <div className="admin-panel">
+                                        <div className="admin-panel-header">
+                                            <span className="admin-panel-icon">
+                                                <i className="fas fa-database"></i>
+                                            </span> */}
+                                            {/* <div>
+                                                <h2>Tóm tắt dữ liệu</h2>
+                                                <p>Các chỉ số đang hiển thị trên hệ thống.</p>
+                                            </div>
+                                        </div>
+                                        <div className="admin-panel-body">
+                                            <div className="admin-health-list">
+                                                <div className="admin-health-item">
+                                                    <span>Phim đang quản lý</span>
+                                                    <strong>{formatNumber(stats.movies)}</strong>
+                                                </div>
+                                                <div className="admin-health-item">
+                                                    <span>Chi nhánh rạp</span>
+                                                    <strong>{formatNumber(stats.cinemas)}</strong>
+                                                </div>
+                                                <div className="admin-health-item">
+                                                    <span>Suất chiếu hôm nay</span>
+                                                    <strong>{formatNumber(stats.todayShowtimes)}</strong>
+                                                </div>
+                                                {isAdmin() && (
+                                                    <div className="admin-health-item">
+                                                        <span>Tài khoản người dùng</span>
+                                                        <strong>{formatNumber(stats.users)}</strong>
+                                                    </div>
+                                                )}
+                                            </div> */}
+                                        {/* </div>
+                                    </div>
+                                </div> */}
                             </div>
-                            {isAdmin() && (
-                                <div className="col-lg-3 col-6">
-                                    <div className="small-box bg-warning">
-                                        <div className="inner">
-                                            <h3>{stats.users}</h3>
-                                            <p>Users</p>
-                                        </div>
-                                        <div className="icon">
-                                            <i className="fas fa-users"></i>
-                                        </div>
-                                        <a href="/users" className="small-box-footer">
-                                            More info <i className="fas fa-arrow-circle-right"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                        </>
                     )}
 
                     <div className="row">
-                        <div className="col-12">
-                            <div className="card">
-                                <div className="card-header">
-                                    <h3 className="card-title">Welcome to BaseCore Sales System</h3>
-                                </div>
-                                <div className="card-body">
-                                    <p>This is a teaching framework for web development using:</p>
-                                    <ul>
-                                        <li><strong>Backend:</strong> .NET Core 8.0 with Entity Framework Core</li>
-                                        <li><strong>Frontend:</strong> React 18 with React Router</li>
-                                        <li><strong>UI:</strong> AdminLTE 3 with Bootstrap 4</li>
-                                        <li><strong>Authentication:</strong> JWT Bearer Token</li>
-                                    </ul>
-                                    <p>Features include:</p>
-                                    <ul>
-                                        <li>User Authentication (Login/Logout)</li>
-                                        <li>Product Management (CRUD with Search & Pagination)</li>
-                                        <li>Category Management</li>
-                                        <li>User Management (Admin only)</li>
-                                    </ul>
-                                </div>
-                            </div>
+                        <div className="col-lg-6 mb-4">
+                            <ScopePanel
+                                title="Phạm vi Admin"
+                                subtitle="Quản trị dữ liệu nền tảng"
+                                icon="fa-user-tie"
+                                items={[
+                                    'Quản lý danh mục phim và thông tin phim.',
+                                    'Quản lý chi nhánh rạp và phòng chiếu.',
+                                    'Quản lý người dùng và phân quyền.',
+                                    'Xem báo cáo doanh thu toàn hệ thống.',
+                                ]}
+                            />
+                        </div>
+                        <div className="col-lg-6 mb-4">
+                            <ScopePanel
+                                title="Phạm vi Quản lý rạp"
+                                subtitle="Vận hành lịch chiếu tại rạp"
+                                icon="fa-clipboard-list"
+                                items={[
+                                    'Cập nhật lịch chiếu.',
+                                    'Theo dõi trạng thái phòng: hoạt động, đang chiếu, bảo trì.',
+                                    'Quản lý giá vé theo khung giờ và loại ngày.',
+                                ]}
+                            />
                         </div>
                     </div>
                 </div>

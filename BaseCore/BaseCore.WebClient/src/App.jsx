@@ -5,11 +5,12 @@ import ProtectedRoute from './components/ProtectedRoute';
 import MainLayout from './components/MainLayout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
-import Products from './pages/Products';
 import Users from './pages/Users';
-import Categories from './pages/Categories';
+import AdminMovies from './pages/AdminMovies';
+import AdminCinemas from './pages/AdminCinemas';
+import CinemaManager from './pages/CinemaManager';
+import RevenueReports from './pages/RevenueReports';
 
-// Wrapper to redirect authenticated users away from login
 const PublicRoute = ({ children }) => {
     const { isAuthenticated, loading } = useAuth();
 
@@ -17,7 +18,7 @@ const PublicRoute = ({ children }) => {
         return (
             <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
                 <div className="spinner-border text-primary" role="status">
-                    <span className="sr-only">Loading...</span>
+                    <span className="sr-only">Đang tải...</span>
                 </div>
             </div>
         );
@@ -52,21 +53,71 @@ function AppRoutes() {
                 }
             />
             <Route
-                path="/products"
+                path="/manager"
                 element={
-                    <ProtectedRoute>
+                    <ProtectedRoute managerOnly={true}>
                         <MainLayout>
-                            <Products />
+                            <CinemaManager />
                         </MainLayout>
                     </ProtectedRoute>
                 }
             />
             <Route
-                path="/categories"
+                path="/manager/showtimes"
                 element={
-                    <ProtectedRoute>
+                    <ProtectedRoute managerOnly={true}>
                         <MainLayout>
-                            <Categories />
+                            <CinemaManager section="showtimes" />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/manager/halls"
+                element={
+                    <ProtectedRoute managerOnly={true}>
+                        <MainLayout>
+                            <CinemaManager section="halls" />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/manager/ticket-prices"
+                element={
+                    <ProtectedRoute managerOnly={true}>
+                        <MainLayout>
+                            <CinemaManager section="ticket-prices" />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/admin/movies"
+                element={
+                    <ProtectedRoute adminOnly={true}>
+                        <MainLayout>
+                            <AdminMovies />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/admin/cinemas"
+                element={
+                    <ProtectedRoute adminOnly={true}>
+                        <MainLayout>
+                            <AdminCinemas />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/admin/revenue"
+                element={
+                    <ProtectedRoute adminOnly={true}>
+                        <MainLayout>
+                            <RevenueReports />
                         </MainLayout>
                     </ProtectedRoute>
                 }

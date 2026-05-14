@@ -17,9 +17,14 @@ namespace BaseCore.APIService.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] byte? catId)
+        public async Task<IActionResult> GetAll([FromQuery] byte? catId, [FromQuery] bool activeOnly = true)
         {
-            var query = _context.CinemaConcessionItems.AsNoTracking().Where(x => x.IsAvailable);
+            var query = _context.CinemaConcessionItems.AsNoTracking();
+            if (activeOnly)
+            {
+                query = query.Where(x => x.IsAvailable);
+            }
+
             if (catId.HasValue)
             {
                 query = query.Where(x => x.CatId == catId.Value);
@@ -28,13 +33,84 @@ namespace BaseCore.APIService.Controllers
             return Ok(await query.OrderBy(x => x.CatId).ThenBy(x => x.ItemName).ToListAsync());
         }
 
+        [HttpGet("categories")]
+        public async Task<IActionResult> GetCategories()
+        {
+            return Ok(await _context.CinemaConcessionCategories.AsNoTracking()
+                .OrderBy(x => x.CatId)
+                .ToListAsync());
+        }
+
+        [HttpPost("categories")]
+        public async Task<IActionResult> CreateCategory([FromBody] ConcessionCategoryDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.CatName))
+            {
+                return BadRequest(new { message = "Category name is required" });
+            }
+
+            if (await _context.CinemaConcessionCategories.AnyAsync(x => x.CatName == dto.CatName.Trim()))
+            {
+                return BadRequest(new { message = "Category already exists" });
+            }
+
+            var category = new CinemaConcessionCategory { CatName = dto.CatName.Trim() };
+            _context.CinemaConcessionCategories.Add(category);
+            await _context.SaveChangesAsync();
+            return Ok(category);
+        }
+
+        [HttpPut("categories/{id:int}")]
+        public async Task<IActionResult> UpdateCategory(byte id, [FromBody] ConcessionCategoryDto dto)
+        {
+            var category = await _context.CinemaConcessionCategories.FindAsync(id);
+            if (category == null)
+            {
+                return NotFound(new { message = "Category not found" });
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.CatName))
+            {
+                return BadRequest(new { message = "Category name is required" });
+            }
+
+            category.CatName = dto.CatName.Trim();
+            await _context.SaveChangesAsync();
+            return Ok(category);
+        }
+
+        [HttpDelete("categories/{id:int}")]
+        public async Task<IActionResult> DeleteCategory(byte id)
+        {
+            var category = await _context.CinemaConcessionCategories.FindAsync(id);
+            if (category == null)
+            {
+                return NotFound(new { message = "Category not found" });
+            }
+
+            if (await _context.CinemaConcessionItems.AnyAsync(x => x.CatId == id))
+            {
+                return BadRequest(new { message = "Cannot delete category because it has concession items" });
+            }
+
+            _context.CinemaConcessionCategories.Remove(category);
+            await _context.SaveChangesAsync();
+            return NoContent();
+        }
+
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] ConcessionItemDto dto)
         {
+            var validation = await ValidateItem(dto);
+            if (validation != null)
+            {
+                return validation;
+            }
+
             var item = new CinemaConcessionItem
             {
                 CatId = dto.CatId,
-                ItemName = dto.ItemName,
+                ItemName = dto.ItemName.Trim(),
                 Description = dto.Description,
                 Price = dto.Price,
                 ImageUrl = dto.ImageUrl,
@@ -45,6 +121,71 @@ namespace BaseCore.APIService.Controllers
             await _context.SaveChangesAsync();
             return Ok(item);
         }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(int id, [FromBody] ConcessionItemDto dto)
+        {
+            var item = await _context.CinemaConcessionItems.FindAsync(id);
+            if (item == null)
+            {
+                return NotFound(new { message = "Concession item not found" });
+            }
+
+            var validation = await ValidateItem(dto);
+            if (validation != null)
+            {
+                return validation;
+            }
+
+            item.CatId = dto.CatId;
+            item.ItemName = dto.ItemName.Trim();
+            item.Description = dto.Description;
+            item.Price = dto.Price;
+            item.ImageUrl = dto.ImageUrl;
+            item.IsAvailable = dto.IsAvailable ?? item.IsAvailable;
+
+            await _context.SaveChangesAsync();
+            return Ok(item);
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var item = await _context.CinemaConcessionItems.FindAsync(id);
+            if (item == null)
+            {
+                return NotFound(new { message = "Concession item not found" });
+            }
+
+            item.IsAvailable = false;
+            await _context.SaveChangesAsync();
+            return NoContent();
+        }
+
+        private async Task<IActionResult?> ValidateItem(ConcessionItemDto dto)
+        {
+            if (!await _context.CinemaConcessionCategories.AnyAsync(x => x.CatId == dto.CatId))
+            {
+                return BadRequest(new { message = "Category not found" });
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.ItemName))
+            {
+                return BadRequest(new { message = "Item name is required" });
+            }
+
+            if (dto.Price < 0)
+            {
+                return BadRequest(new { message = "Price must be greater than or equal to 0" });
+            }
+
+            return null;
+        }
+    }
+
+    public class ConcessionCategoryDto
+    {
+        public string CatName { get; set; } = "";
     }
 
     public class ConcessionItemDto

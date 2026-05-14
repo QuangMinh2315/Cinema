@@ -29,6 +29,13 @@ namespace BaseCore.APIService.Controllers
             return Ok(await query.OrderByDescending(x => x.ValidFrom).ToListAsync());
         }
 
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var promotion = await _context.CinemaPromotions.AsNoTracking().FirstOrDefaultAsync(x => x.PromoId == id);
+            return promotion == null ? NotFound(new { message = "Promotion not found" }) : Ok(promotion);
+        }
+
         [HttpGet("{code}")]
         public async Task<IActionResult> GetByCode(string code)
         {
@@ -39,9 +46,15 @@ namespace BaseCore.APIService.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] PromotionDto dto)
         {
+            var validation = await Validate(dto);
+            if (validation != null)
+            {
+                return validation;
+            }
+
             var promotion = new CinemaPromotion
             {
-                PromoCode = dto.PromoCode,
+                PromoCode = dto.PromoCode.Trim().ToUpper(),
                 Description = dto.Description,
                 DiscountType = dto.DiscountType,
                 DiscountValue = dto.DiscountValue,
@@ -57,6 +70,82 @@ namespace BaseCore.APIService.Controllers
             _context.CinemaPromotions.Add(promotion);
             await _context.SaveChangesAsync();
             return Ok(promotion);
+        }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(int id, [FromBody] PromotionDto dto)
+        {
+            var promotion = await _context.CinemaPromotions.FindAsync(id);
+            if (promotion == null)
+            {
+                return NotFound(new { message = "Promotion not found" });
+            }
+
+            var validation = await Validate(dto, id);
+            if (validation != null)
+            {
+                return validation;
+            }
+
+            promotion.PromoCode = dto.PromoCode.Trim().ToUpper();
+            promotion.Description = dto.Description;
+            promotion.DiscountType = dto.DiscountType;
+            promotion.DiscountValue = dto.DiscountValue;
+            promotion.MinOrderAmt = dto.MinOrderAmt;
+            promotion.MaxDiscount = dto.MaxDiscount;
+            promotion.UsageLimit = dto.UsageLimit;
+            promotion.PerUserLimit = dto.PerUserLimit;
+            promotion.ValidFrom = dto.ValidFrom;
+            promotion.ValidTo = dto.ValidTo;
+            promotion.IsActive = dto.IsActive ?? promotion.IsActive;
+
+            await _context.SaveChangesAsync();
+            return Ok(promotion);
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var promotion = await _context.CinemaPromotions.FindAsync(id);
+            if (promotion == null)
+            {
+                return NotFound(new { message = "Promotion not found" });
+            }
+
+            promotion.IsActive = false;
+            await _context.SaveChangesAsync();
+            return NoContent();
+        }
+
+        private async Task<IActionResult?> Validate(PromotionDto dto, int? currentId = null)
+        {
+            if (string.IsNullOrWhiteSpace(dto.PromoCode))
+            {
+                return BadRequest(new { message = "Promotion code is required" });
+            }
+
+            var code = dto.PromoCode.Trim().ToUpper();
+            if (await _context.CinemaPromotions.AnyAsync(x => x.PromoCode == code && (!currentId.HasValue || x.PromoId != currentId.Value)))
+            {
+                return BadRequest(new { message = "Promotion code already exists" });
+            }
+
+            if (dto.DiscountType != "percent" && dto.DiscountType != "fixed" && dto.DiscountType != "free_combo")
+            {
+                return BadRequest(new { message = "Discount type is invalid" });
+            }
+
+            if (dto.DiscountValue < 0 || dto.MinOrderAmt < 0)
+            {
+                return BadRequest(new { message = "Discount and minimum order must be greater than or equal to 0" });
+            }
+
+            if (dto.ValidTo < dto.ValidFrom)
+            {
+                return BadRequest(new { message = "Valid to must be after valid from" });
+            }
+
+            return null;
         }
     }
 

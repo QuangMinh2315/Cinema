@@ -121,6 +121,26 @@ namespace BaseCore.APIService.Controllers
             return Ok(movie);
         }
 
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var movie = await _context.CinemaMovies.FindAsync(id);
+            if (movie == null)
+            {
+                return NotFound(new { message = "Movie not found" });
+            }
+
+            if (await _context.CinemaShowtimes.AnyAsync(x => x.MovieId == id))
+            {
+                return BadRequest(new { message = "Cannot delete movie because it has showtimes" });
+            }
+
+            _context.CinemaMovieGenres.RemoveRange(_context.CinemaMovieGenres.Where(x => x.MovieId == id));
+            _context.CinemaMovies.Remove(movie);
+            await _context.SaveChangesAsync();
+            return NoContent();
+        }
+
         private async Task ReplaceGenres(int movieId, IEnumerable<int>? genreIds)
         {
             _context.CinemaMovieGenres.RemoveRange(_context.CinemaMovieGenres.Where(x => x.MovieId == movieId));
