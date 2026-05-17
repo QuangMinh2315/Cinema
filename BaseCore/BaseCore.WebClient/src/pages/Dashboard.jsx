@@ -224,7 +224,13 @@ const Dashboard = () => {
                                                         <QuickAction to="/admin/movies" icon="fa-film" title="Phim" description="Cập nhật thông tin và trạng thái phim" />
                                                         <QuickAction to="/admin/cinemas" icon="fa-building" title="Chi nhánh rạp" description="Quản lý rạp và phòng chiếu" />
                                                         <QuickAction to="/users" icon="fa-user-shield" title="Người dùng" description="Tài khoản, vai trò và phân quyền" />
+                                                        <QuickAction to="/admin/bookings" icon="fa-ticket-alt" title="Đặt vé" description="Tra cứu, hủy vé và check-in" />
+                                                        <QuickAction to="/admin/concessions" icon="fa-utensils" title="Bắp nước" description="Combo, bắp, nước và snack" />
+                                                        <QuickAction to="/admin/promotions" icon="fa-percent" title="Khuyến mãi" description="Mã giảm giá và điều kiện áp dụng" />
+                                                        <QuickAction to="/admin/reviews" icon="fa-star" title="Đánh giá" description="Duyệt hiển thị và phản hồi" />
+                                                        <QuickAction to="/admin/notifications" icon="fa-bell" title="Thông báo" description="Gửi và theo dõi thông báo" />
                                                         <QuickAction to="/admin/revenue" icon="fa-chart-line" title="Doanh thu" description="Xem báo cáo toàn hệ thống" />
+                                                        <QuickAction to="/admin/system" icon="fa-cogs" title="Hệ thống" description="Vai trò và session giữ ghế" />
                                                     </>
                                                 )}
                                                 {isCinemaManager() && (
@@ -287,6 +293,7 @@ const Dashboard = () => {
                                     'Quản lý danh mục phim và thông tin phim.',
                                     'Quản lý chi nhánh rạp và phòng chiếu.',
                                     'Quản lý người dùng và phân quyền.',
+                                    'Quản lý đặt vé, bắp nước, khuyến mãi, đánh giá và thông báo.',
                                     'Xem báo cáo doanh thu toàn hệ thống.',
                                 ]}
                             />

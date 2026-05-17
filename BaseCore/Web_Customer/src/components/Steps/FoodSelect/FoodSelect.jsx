@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { productApi, promotionApi } from '../../../services/api';
 import { useBooking } from '../../../context/BookingContext';
+import { useAuth } from '../../../context/AuthContext';
 import './FoodSelect.css';
 
 export default function FoodSelect() {
@@ -9,6 +10,7 @@ export default function FoodSelect() {
     subtotalTickets, subtotalProducts, discountAmount,
     voucherCode, setVoucher, clearVoucher, selectedSeats, movie, cinema, hall, showtime,
   } = useBooking();
+  const { user } = useAuth();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [voucherInput, setVoucherInput] = useState(voucherCode || '');
@@ -29,36 +31,70 @@ export default function FoodSelect() {
 
   const handleApplyVoucher = async () => {
     if (!voucherInput.trim()) return;
+    const userId = user?.userId ?? user?.UserId;
+    const total = subtotalTickets + subtotalProducts;
+    if (!userId) {
+      setVoucherError('Vui lòng đăng nhập để dùng voucher');
+      return;
+    }
+    if (total <= 0) {
+      setVoucherError('Đơn hàng chưa có giá trị để áp dụng voucher');
+      return;
+    }
+
     setVoucherLoading(true);
     setVoucherError('');
     try {
-      const voucher = await promotionApi.getVoucher(voucherInput.trim());
-      if (!voucher.isActive) {
-        setVoucherError('Voucher đã hết hiệu lực');
-        return;
-      }
-      const now = new Date();
-      if (new Date(voucher.validFrom) > now || new Date(voucher.validUntil) < now) {
-        setVoucherError('Voucher không còn trong thời hạn sử dụng');
-        return;
-      }
-      const total = subtotalTickets + subtotalProducts;
-      if (total < voucher.minOrderValue) {
-        setVoucherError(`Đơn hàng tối thiểu ${formatPrice(voucher.minOrderValue)}`);
-        return;
-      }
-      let discount = 0;
-      if (voucher.type === 'percent') {
-        discount = total * voucher.discountValue / 100;
-        if (voucher.maxDiscount && discount > voucher.maxDiscount) {
-          discount = voucher.maxDiscount;
-        }
-      } else {
-        discount = voucher.discountValue;
-      }
-      setVoucher(voucher, voucherInput.trim(), discount);
-    } catch {
-      setVoucherError('Voucher không tồn tại');
+      const result = await promotionApi.validate({
+        promoCode: voucherInput.trim(),
+        userId,
+        orderAmount: total,
+      });
+      const appliedVoucher = result.promotion;
+      setVoucher(
+        appliedVoucher,
+        appliedVoucher?.promoCode || voucherInput.trim().toUpperCase(),
+        Number(result.discountAmount || 0)
+      );
+    } catch (err) {
+      setVoucherError(err.message || 'Voucher không hợp lệ');
+    } finally {
+      setVoucherLoading(false);
+    }
+  };
+
+  const handleConfirmFood = async () => {
+    if (!voucherCode) {
+      confirmFood();
+      return;
+    }
+
+    const userId = user?.userId ?? user?.UserId;
+    const total = subtotalTickets + subtotalProducts;
+    if (!userId) {
+      clearVoucher();
+      setVoucherError('Vui lòng đăng nhập để dùng voucher');
+      return;
+    }
+
+    setVoucherLoading(true);
+    setVoucherError('');
+    try {
+      const result = await promotionApi.validate({
+        promoCode: voucherCode,
+        userId,
+        orderAmount: total,
+      });
+      const appliedVoucher = result.promotion;
+      setVoucher(
+        appliedVoucher,
+        appliedVoucher?.promoCode || voucherCode,
+        Number(result.discountAmount || 0)
+      );
+      confirmFood();
+    } catch (err) {
+      clearVoucher();
+      setVoucherError(err.message || 'Voucher không hợp lệ với đơn hàng hiện tại');
     } finally {
       setVoucherLoading(false);
     }
@@ -209,13 +245,14 @@ export default function FoodSelect() {
               <strong>{formatPrice(finalTotal > 0 ? finalTotal : 0)}</strong>
             </div>
 
-            <button className="food-summary__btn" onClick={confirmFood} id="confirm-food-btn">
+            <button className="food-summary__btn" onClick={handleConfirmFood} disabled={voucherLoading} id="confirm-food-btn">
               Tiếp tục thanh toán →
             </button>
 
             <button
               className="food-summary__skip"
-              onClick={confirmFood}
+              onClick={handleConfirmFood}
+              disabled={voucherLoading}
               id="skip-food-btn"
             >
               Bỏ qua, không mua đồ ăn

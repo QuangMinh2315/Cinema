@@ -43,7 +43,7 @@ const AdminCinemas = () => {
     const loadCinemas = async () => {
         setLoading(true);
         try {
-            const response = await cinemaApi.getAll({ city: city || undefined });
+            const response = await cinemaApi.getAll({ city: city || undefined, activeOnly: false });
             setCinemas(getItems(response.data));
         } catch (err) {
             setError('Không tải được danh sách chi nhánh rạp');

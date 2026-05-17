@@ -39,7 +39,8 @@ namespace BaseCore.APIService.Controllers
         [HttpGet("{code}")]
         public async Task<IActionResult> GetByCode(string code)
         {
-            var promotion = await _context.CinemaPromotions.AsNoTracking().FirstOrDefaultAsync(x => x.PromoCode == code);
+            var normalizedCode = NormalizePromoCode(code);
+            var promotion = await _context.CinemaPromotions.AsNoTracking().FirstOrDefaultAsync(x => x.PromoCode == normalizedCode);
             return promotion == null ? NotFound(new { message = "Promotion not found" }) : Ok(promotion);
         }
 
@@ -47,6 +48,24 @@ namespace BaseCore.APIService.Controllers
         public Task<IActionResult> GetVoucher(string code)
         {
             return GetByCode(code);
+        }
+
+        [HttpPost("validate")]
+        public async Task<IActionResult> ValidateVoucher([FromBody] PromotionValidationDto dto)
+        {
+            var validation = await ValidatePromotionForOrder(dto.PromoCode, dto.UserId, dto.OrderAmount);
+            if (!validation.IsValid)
+            {
+                return BadRequest(new { message = validation.Message });
+            }
+
+            return Ok(new
+            {
+                promotion = validation.Promotion,
+                discountAmount = validation.DiscountAmount,
+                finalAmount = Math.Max(0, dto.OrderAmount - validation.DiscountAmount),
+                message = "Voucher is valid"
+            });
         }
 
         [HttpPost]
@@ -153,6 +172,96 @@ namespace BaseCore.APIService.Controllers
 
             return null;
         }
+
+        private async Task<PromotionValidationResult> ValidatePromotionForOrder(string? promoCode, int userId, decimal orderAmount)
+        {
+            if (string.IsNullOrWhiteSpace(promoCode))
+            {
+                return PromotionValidationResult.Invalid("Promotion code is required");
+            }
+
+            if (userId <= 0)
+            {
+                return PromotionValidationResult.Invalid("User is required to use voucher");
+            }
+
+            var code = NormalizePromoCode(promoCode);
+            var promotion = await _context.CinemaPromotions.FirstOrDefaultAsync(x => x.PromoCode == code);
+            if (promotion == null)
+            {
+                return PromotionValidationResult.Invalid("Voucher not found");
+            }
+
+            var now = DateTime.UtcNow;
+            if (!promotion.IsActive)
+            {
+                return PromotionValidationResult.Invalid("Voucher is not active");
+            }
+
+            if (promotion.ValidFrom > now)
+            {
+                return PromotionValidationResult.Invalid("Voucher is not active yet");
+            }
+
+            if (promotion.ValidTo < now)
+            {
+                return PromotionValidationResult.Invalid("Voucher has expired");
+            }
+
+            if (promotion.UsageLimit.HasValue && promotion.TotalUses >= promotion.UsageLimit.Value)
+            {
+                return PromotionValidationResult.Invalid("Voucher usage limit has been reached");
+            }
+
+            if (orderAmount < promotion.MinOrderAmt)
+            {
+                return PromotionValidationResult.Invalid($"Minimum order amount is {promotion.MinOrderAmt:n0}");
+            }
+
+            var userUses = await _context.CinemaPromoUsages.CountAsync(x => x.PromoId == promotion.PromoId && x.UserId == userId);
+            if (userUses >= promotion.PerUserLimit)
+            {
+                return PromotionValidationResult.Invalid("You have reached the usage limit for this voucher");
+            }
+
+            var discountAmount = CalculateDiscount(promotion, orderAmount);
+            if (discountAmount <= 0)
+            {
+                return PromotionValidationResult.Invalid("Voucher does not apply to this order");
+            }
+
+            return PromotionValidationResult.Valid(promotion, discountAmount);
+        }
+
+        private static decimal CalculateDiscount(CinemaPromotion promotion, decimal orderAmount)
+        {
+            if (orderAmount <= 0)
+            {
+                return 0;
+            }
+
+            decimal discountAmount;
+            if (promotion.DiscountType == "percent")
+            {
+                discountAmount = orderAmount * promotion.DiscountValue / 100m;
+                if (promotion.MaxDiscount.HasValue)
+                {
+                    discountAmount = Math.Min(discountAmount, promotion.MaxDiscount.Value);
+                }
+            }
+            else
+            {
+                discountAmount = promotion.DiscountValue;
+            }
+
+            discountAmount = Math.Min(discountAmount, orderAmount);
+            return Math.Round(discountAmount, 0, MidpointRounding.AwayFromZero);
+        }
+
+        private static string NormalizePromoCode(string code)
+        {
+            return code.Trim().ToUpperInvariant();
+        }
     }
 
     public class PromotionDto
@@ -168,5 +277,39 @@ namespace BaseCore.APIService.Controllers
         public DateTime ValidFrom { get; set; }
         public DateTime ValidTo { get; set; }
         public bool? IsActive { get; set; }
+    }
+
+    public class PromotionValidationDto
+    {
+        public string? PromoCode { get; set; }
+        public int UserId { get; set; }
+        public decimal OrderAmount { get; set; }
+    }
+
+    internal class PromotionValidationResult
+    {
+        public bool IsValid { get; private set; }
+        public string Message { get; private set; } = "";
+        public CinemaPromotion? Promotion { get; private set; }
+        public decimal DiscountAmount { get; private set; }
+
+        public static PromotionValidationResult Valid(CinemaPromotion promotion, decimal discountAmount)
+        {
+            return new PromotionValidationResult
+            {
+                IsValid = true,
+                Promotion = promotion,
+                DiscountAmount = discountAmount
+            };
+        }
+
+        public static PromotionValidationResult Invalid(string message)
+        {
+            return new PromotionValidationResult
+            {
+                IsValid = false,
+                Message = message
+            };
+        }
     }
 }

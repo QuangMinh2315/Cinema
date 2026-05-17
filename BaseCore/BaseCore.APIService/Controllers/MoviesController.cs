@@ -19,19 +19,19 @@ namespace BaseCore.APIService.Controllers
         private static string? NormalizeStatusForStorage(string? status)
         {
             if (string.IsNullOrWhiteSpace(status)) return null;
-            return status.ToLowerInvariant() switch
+            return status.Trim().ToLowerInvariant() switch
             {
                 "now_showing" or "nowshowing" => "NowShowing",
                 "coming_soon" or "comingsoon" => "ComingSoon",
                 "ended" => "Ended",
-                _ => status
+                _ => null
             };
         }
 
         private static string? NormalizeStatusForClient(string? status)
         {
             if (string.IsNullOrWhiteSpace(status)) return status;
-            return status.ToLowerInvariant() switch
+            return status.Trim().ToLowerInvariant() switch
             {
                 "now_showing" or "nowshowing" => "now_showing",
                 "coming_soon" or "comingsoon" => "coming_soon",
@@ -57,6 +57,9 @@ namespace BaseCore.APIService.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] string? keyword, [FromQuery] string? status, [FromQuery] int? cinemaId, [FromQuery] int page = 1, [FromQuery] int pageSize = 12)
         {
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
             var query = _context.CinemaMovies.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(keyword))
@@ -89,6 +92,7 @@ namespace BaseCore.APIService.Controllers
 
             var movieIdsList = movies.Select(m => m.MovieId).ToList();
             var movieGenres = await _context.CinemaMovieGenres
+                .AsNoTracking()
                 .Where(mg => movieIdsList.Contains(mg.MovieId))
                 .Join(_context.CinemaGenres, mg => mg.GenreId, g => g.GenreId, (mg, g) => new { mg.MovieId, g.GenreName })
                 .ToListAsync();
@@ -99,8 +103,11 @@ namespace BaseCore.APIService.Controllers
                 movieId = x.MovieId,
                 title = x.Title,
                 titleEn = x.TitleEn,
+                countryId = x.CountryId,
                 durationMins = x.DurationMins,
                 releaseDate = x.ReleaseDate,
+                endDate = x.EndDate,
+                ageRating = x.AgeRating,
                 synopsis = x.Synopsis,
                 director = x.Director,
                 castMembers = x.CastMembers,
@@ -126,31 +133,68 @@ namespace BaseCore.APIService.Controllers
                 return NotFound(new { message = "Movie not found" });
             }
 
-            var genreIds = await _context.CinemaMovieGenres.Where(x => x.MovieId == id).Select(x => x.GenreId).ToListAsync();
-            return Ok(new { movie, genreIds });
+            var movieGenres = await _context.CinemaMovieGenres
+                .AsNoTracking()
+                .Where(mg => mg.MovieId == id)
+                .Join(_context.CinemaGenres, mg => mg.GenreId, g => g.GenreId, (mg, g) => new { mg.GenreId, g.GenreName })
+                .ToListAsync();
+
+            return Ok(new
+            {
+                movie = new
+                {
+                    id = movie.MovieId,
+                    movieId = movie.MovieId,
+                    title = movie.Title,
+                    titleEn = movie.TitleEn,
+                    countryId = movie.CountryId,
+                    durationMins = movie.DurationMins,
+                    releaseDate = movie.ReleaseDate,
+                    endDate = movie.EndDate,
+                    ageRating = movie.AgeRating,
+                    status = NormalizeStatusForClient(movie.Status),
+                    synopsis = movie.Synopsis,
+                    director = movie.Director,
+                    castMembers = movie.CastMembers,
+                    language = movie.Language,
+                    subtitle = movie.Subtitle,
+                    posterUrl = movie.PosterUrl,
+                    bannerUrl = movie.BannerUrl,
+                    trailerUrl = movie.TrailerUrl,
+                    imdbRating = movie.ImdbRating,
+                    genres = movieGenres.Select(x => x.GenreName).ToList()
+                },
+                genreIds = movieGenres.Select(x => x.GenreId).ToList()
+            });
         }
 
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] MovieDto dto)
         {
+            var validationError = await ValidateMovieDto(dto);
+            if (validationError != null)
+            {
+                return BadRequest(new { message = validationError });
+            }
+
             var movie = new CinemaMovie
             {
-                Title = dto.Title,
-                TitleEn = dto.TitleEn,
+                Title = dto.Title.Trim(),
+                TitleEn = NormalizeNullableText(dto.TitleEn),
                 CountryId = dto.CountryId,
                 DurationMins = dto.DurationMins,
                 ReleaseDate = dto.ReleaseDate,
                 EndDate = dto.EndDate,
-                AgeRating = dto.AgeRating ?? "P",
+                AgeRating = NormalizeNullableText(dto.AgeRating) ?? "P",
                 Status = NormalizeStatusForStorage(dto.Status) ?? "ComingSoon",
-                Synopsis = dto.Synopsis,
-                Director = dto.Director,
-                CastMembers = dto.CastMembers,
-                Language = dto.Language,
-                Subtitle = dto.Subtitle,
-                PosterUrl = dto.PosterUrl,
-                BannerUrl = dto.BannerUrl,
-                TrailerUrl = dto.TrailerUrl,
+                Synopsis = NormalizeNullableText(dto.Synopsis),
+                Director = NormalizeNullableText(dto.Director),
+                CastMembers = NormalizeNullableText(dto.CastMembers),
+                Language = NormalizeNullableText(dto.Language),
+                Subtitle = NormalizeNullableText(dto.Subtitle),
+                PosterUrl = NormalizeNullableText(dto.PosterUrl),
+                BannerUrl = NormalizeNullableText(dto.BannerUrl),
+                TrailerUrl = NormalizeNullableText(dto.TrailerUrl),
                 ImdbRating = dto.ImdbRating,
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow
@@ -166,28 +210,34 @@ namespace BaseCore.APIService.Controllers
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] MovieDto dto)
         {
+            var validationError = await ValidateMovieDto(dto);
+            if (validationError != null)
+            {
+                return BadRequest(new { message = validationError });
+            }
+
             var movie = await _context.CinemaMovies.FindAsync(id);
             if (movie == null)
             {
                 return NotFound(new { message = "Movie not found" });
             }
 
-            movie.Title = dto.Title;
-            movie.TitleEn = dto.TitleEn;
+            movie.Title = dto.Title.Trim();
+            movie.TitleEn = NormalizeNullableText(dto.TitleEn);
             movie.CountryId = dto.CountryId;
             movie.DurationMins = dto.DurationMins;
             movie.ReleaseDate = dto.ReleaseDate;
             movie.EndDate = dto.EndDate;
-            movie.AgeRating = dto.AgeRating ?? movie.AgeRating;
+            movie.AgeRating = NormalizeNullableText(dto.AgeRating) ?? movie.AgeRating;
             movie.Status = NormalizeStatusForStorage(dto.Status) ?? movie.Status;
-            movie.Synopsis = dto.Synopsis;
-            movie.Director = dto.Director;
-            movie.CastMembers = dto.CastMembers;
-            movie.Language = dto.Language;
-            movie.Subtitle = dto.Subtitle;
-            movie.PosterUrl = dto.PosterUrl;
-            movie.BannerUrl = dto.BannerUrl;
-            movie.TrailerUrl = dto.TrailerUrl;
+            movie.Synopsis = NormalizeNullableText(dto.Synopsis);
+            movie.Director = NormalizeNullableText(dto.Director);
+            movie.CastMembers = NormalizeNullableText(dto.CastMembers);
+            movie.Language = NormalizeNullableText(dto.Language);
+            movie.Subtitle = NormalizeNullableText(dto.Subtitle);
+            movie.PosterUrl = NormalizeNullableText(dto.PosterUrl);
+            movie.BannerUrl = NormalizeNullableText(dto.BannerUrl);
+            movie.TrailerUrl = NormalizeNullableText(dto.TrailerUrl);
             movie.ImdbRating = dto.ImdbRating;
             movie.UpdatedAt = DateTime.UtcNow;
 
@@ -226,6 +276,46 @@ namespace BaseCore.APIService.Controllers
             }
 
             await _context.SaveChangesAsync();
+        }
+
+        private async Task<string?> ValidateMovieDto(MovieDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Title))
+            {
+                return "Movie title is required";
+            }
+
+            if (dto.DurationMins <= 0)
+            {
+                return "Movie duration must be greater than zero";
+            }
+
+            if (dto.ImdbRating.HasValue && (dto.ImdbRating < 0 || dto.ImdbRating > 10))
+            {
+                return "IMDb rating must be between 0 and 10";
+            }
+
+            if (dto.CountryId.HasValue && !await _context.CinemaCountries.AnyAsync(x => x.CountryId == dto.CountryId.Value))
+            {
+                return "Selected country does not exist";
+            }
+
+            if (dto.GenreIds?.Count > 0)
+            {
+                var genreIds = dto.GenreIds.Distinct().ToList();
+                var existingCount = await _context.CinemaGenres.CountAsync(x => genreIds.Contains(x.GenreId));
+                if (existingCount != genreIds.Count)
+                {
+                    return "One or more selected genres do not exist";
+                }
+            }
+
+            return null;
+        }
+
+        private static string? NormalizeNullableText(string? value)
+        {
+            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         }
     }
 

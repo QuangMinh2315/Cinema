@@ -10,6 +10,12 @@ import AdminMovies from './pages/AdminMovies';
 import AdminCinemas from './pages/AdminCinemas';
 import CinemaManager from './pages/CinemaManager';
 import RevenueReports from './pages/RevenueReports';
+import AdminBookings from './pages/AdminBookings';
+import AdminConcessions from './pages/AdminConcessions';
+import AdminPromotions from './pages/AdminPromotions';
+import AdminReviews from './pages/AdminReviews';
+import AdminNotifications from './pages/AdminNotifications';
+import AdminSystem from './pages/AdminSystem';
 
 const PublicRoute = ({ children }) => {
     const { isAuthenticated, loading } = useAuth();
@@ -118,6 +124,66 @@ function AppRoutes() {
                     <ProtectedRoute adminOnly={true}>
                         <MainLayout>
                             <RevenueReports />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/admin/bookings"
+                element={
+                    <ProtectedRoute adminOnly={true}>
+                        <MainLayout>
+                            <AdminBookings />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/admin/concessions"
+                element={
+                    <ProtectedRoute adminOnly={true}>
+                        <MainLayout>
+                            <AdminConcessions />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/admin/promotions"
+                element={
+                    <ProtectedRoute adminOnly={true}>
+                        <MainLayout>
+                            <AdminPromotions />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/admin/reviews"
+                element={
+                    <ProtectedRoute adminOnly={true}>
+                        <MainLayout>
+                            <AdminReviews />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/admin/notifications"
+                element={
+                    <ProtectedRoute adminOnly={true}>
+                        <MainLayout>
+                            <AdminNotifications />
+                        </MainLayout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/admin/system"
+                element={
+                    <ProtectedRoute adminOnly={true}>
+                        <MainLayout>
+                            <AdminSystem />
                         </MainLayout>
                     </ProtectedRoute>
                 }

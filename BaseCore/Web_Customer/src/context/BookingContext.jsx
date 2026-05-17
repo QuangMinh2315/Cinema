@@ -46,6 +46,10 @@ function bookingReducer(state, action) {
         selectedProducts: [],
         voucher: null,
         voucherCode: '',
+        subtotalTickets: 0,
+        subtotalProducts: 0,
+        discountAmount: 0,
+        totalAmount: 0,
       };
     case 'SELECT_MOVIE':
       return {
@@ -56,6 +60,13 @@ function bookingReducer(state, action) {
         showtime: null,
         hall: null,
         selectedSeats: [],
+        selectedProducts: [],
+        voucher: null,
+        voucherCode: '',
+        subtotalTickets: 0,
+        subtotalProducts: 0,
+        discountAmount: 0,
+        totalAmount: 0,
       };
     // Movie-first flow: select movie first (step 1 → step 2)
     case 'SELECT_MOVIE_FIRST':
@@ -71,6 +82,10 @@ function bookingReducer(state, action) {
         selectedProducts: [],
         voucher: null,
         voucherCode: '',
+        subtotalTickets: 0,
+        subtotalProducts: 0,
+        discountAmount: 0,
+        totalAmount: 0,
       };
     // Movie-first flow: select cinema after movie (step 2 → step 3)
     case 'SELECT_CINEMA_FOR_MOVIE':
@@ -82,9 +97,31 @@ function bookingReducer(state, action) {
         showtime: null,
         hall: null,
         selectedSeats: [],
+        selectedProducts: [],
+        voucher: null,
+        voucherCode: '',
+        subtotalTickets: 0,
+        subtotalProducts: 0,
+        discountAmount: 0,
+        totalAmount: 0,
       };
     case 'SELECT_SHOWDATE':
-      return { ...state, showDate: action.payload, showtime: null, hall: null, selectedSeats: [], timeLeft: 600, isTimerActive: false };
+      return {
+        ...state,
+        showDate: action.payload,
+        showtime: null,
+        hall: null,
+        selectedSeats: [],
+        selectedProducts: [],
+        voucher: null,
+        voucherCode: '',
+        subtotalTickets: 0,
+        subtotalProducts: 0,
+        discountAmount: 0,
+        totalAmount: 0,
+        timeLeft: 600,
+        isTimerActive: false
+      };
     case 'SELECT_SHOWTIME':
       return {
         ...state,
@@ -92,6 +129,13 @@ function bookingReducer(state, action) {
         hall: action.payload.hall,
         step: 4,
         selectedSeats: [],
+        selectedProducts: [],
+        voucher: null,
+        voucherCode: '',
+        subtotalTickets: 0,
+        subtotalProducts: 0,
+        discountAmount: 0,
+        totalAmount: 0,
         timeLeft: 600,
         isTimerActive: false,
       };
@@ -106,6 +150,10 @@ function bookingReducer(state, action) {
         ...state,
         selectedSeats,
         subtotalTickets,
+        voucher: null,
+        voucherCode: '',
+        discountAmount: 0,
+        totalAmount: 0,
         isTimerActive: selectedSeats.length > 0 // Start timer when first seat is selected
       };
     }
@@ -132,14 +180,26 @@ function bookingReducer(state, action) {
         (sum, p) => sum + p.product.price * p.quantity,
         0
       );
-      return { ...state, selectedProducts, subtotalProducts };
+      return {
+        ...state,
+        selectedProducts,
+        subtotalProducts,
+        voucher: null,
+        voucherCode: '',
+        discountAmount: 0,
+        totalAmount: 0
+      };
     }
     case 'SET_VOUCHER':
       return { ...state, voucher: action.payload.voucher, voucherCode: action.payload.code, discountAmount: action.payload.discount };
     case 'CLEAR_VOUCHER':
       return { ...state, voucher: null, voucherCode: '', discountAmount: 0 };
     case 'CONFIRM_FOOD':
-      return { ...state, step: 6, totalAmount: state.subtotalTickets + state.subtotalProducts - state.discountAmount };
+      return {
+        ...state,
+        step: 6,
+        totalAmount: Math.max(0, state.subtotalTickets + state.subtotalProducts - state.discountAmount)
+      };
     case 'SET_ORDER':
       return { ...state, order: action.payload };
     case 'REMOVE_SEATS': {

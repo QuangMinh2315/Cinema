@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { bookingApi } from '../../../services/api';
+import { bookingApi, promotionApi } from '../../../services/api';
 import { useBooking } from '../../../context/BookingContext';
 import { useAuth } from '../../../context/AuthContext';
 import './Invoice.css';
@@ -18,6 +18,10 @@ export default function Invoice() {
   const [success, setSuccess] = useState(false);
 
   const formatPrice = (p) => new Intl.NumberFormat('vi-VN').format(p) + 'đ';
+  const orderTickets = order?.tickets || [];
+  const getOrderValue = (camelName, pascalName) => (
+    order?.[camelName] ?? order?.[pascalName] ?? order?.booking?.[camelName] ?? order?.booking?.[pascalName]
+  );
 
   const handleSubmit = async () => {
     setProcessing(true);
@@ -45,6 +49,17 @@ export default function Invoice() {
         setProcessing(false);
         return;
       }
+      let serverDiscountAmount = 0;
+      const appliedPromoCode = voucherCode?.trim();
+      if (appliedPromoCode) {
+        const validation = await promotionApi.validate({
+          promoCode: appliedPromoCode,
+          userId,
+          orderAmount: subtotalTickets + subtotalProducts,
+        });
+        serverDiscountAmount = Number(validation.discountAmount || 0);
+      }
+
       // Build booking payload matching CreateBookingDto exactly
       const bookingData = {
         userId: userId,
@@ -61,7 +76,8 @@ export default function Invoice() {
             itemId: p.product.itemId,
             quantity: p.quantity,
           })),
-        discountAmount: discountAmount || 0,
+        discountAmount: serverDiscountAmount,
+        promoCode: appliedPromoCode || undefined,
         bookingChannel: 'web',
       };
 
@@ -93,7 +109,21 @@ export default function Invoice() {
       });
 
       console.log('[Booking] Payment added successfully');
-      setOrder({ ...createdOrder, methodId: payMethodId });
+      let paidOrder = { ...createdOrder, methodId: payMethodId };
+      try {
+        const orderDetail = await bookingApi.getById(bookingId);
+        paidOrder = {
+          ...paidOrder,
+          ...(orderDetail?.booking || {}),
+          tickets: orderDetail?.tickets || [],
+          concessions: orderDetail?.concessions || [],
+          payments: orderDetail?.payments || [],
+          promotions: orderDetail?.promotions || [],
+        };
+      } catch (detailErr) {
+        console.warn('[Booking] Created order but failed to reload detail:', detailErr);
+      }
+      setOrder(paidOrder);
       setSuccess(true);
     } catch (err) {
       console.error('[Booking] Error:', err);
@@ -104,9 +134,11 @@ export default function Invoice() {
   };
 
   if (success) {
-    const qrAmount = order?.finalAmount ?? order?.FinalAmount ?? order?.totalAmount ?? order?.TotalAmount ?? totalAmount;
-    const qrCode = order?.bookingCode ?? order?.BookingCode ?? 'BOOKING';
-    const qrUrl = generateQrCodeUrl(qrAmount, qrCode);
+    const qrAmount = getOrderValue('finalAmount', 'FinalAmount') ?? getOrderValue('totalAmount', 'TotalAmount') ?? totalAmount;
+    const bookingCode = getOrderValue('bookingCode', 'BookingCode') ?? 'BOOKING';
+    const startTime = showtime?.startTime || getOrderValue('startTime', 'StartTime');
+    const methodId = order?.methodId ?? order?.MethodId;
+    const qrUrl = generateQrCodeUrl(qrAmount, bookingCode);
     return (
       <div className="invoice-success" id="booking-success">
         <div className="invoice-success__card">
@@ -117,7 +149,7 @@ export default function Invoice() {
           <div className="invoice-success__ticket">
             <div className="invoice-success__ticket-header">
               <span>🎬 CINEMIU</span>
-              <span className="invoice-success__order-code">{order?.bookingCode}</span>
+              <span className="invoice-success__order-code">{bookingCode}</span>
             </div>
 
             <div className="invoice-success__ticket-body">
@@ -131,7 +163,7 @@ export default function Invoice() {
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Suất chiếu</span>
-                <span>{(showtime?.startTime || order?.startTime || order?.StartTime)?.split('T')[0]} • {(showtime?.startTime || order?.startTime || order?.StartTime)?.split('T')[1]?.split(':').slice(0, 2).join(':')}</span>
+                <span>{startTime?.split('T')[0]} • {startTime?.split('T')[1]?.split(':').slice(0, 2).join(':')}</span>
               </div>
               <div className="invoice-success__ticket-row">
                 <span className="invoice-success__ticket-label">Ghế</span>
@@ -141,13 +173,25 @@ export default function Invoice() {
               </div>
               <div className="invoice-success__ticket-row invoice-success__ticket-total">
                 <span>Tổng thanh toán</span>
-                <strong>{formatPrice(order?.totalAmount || order?.TotalAmount || order?.finalAmount || order?.FinalAmount || totalAmount)}</strong>
+                <strong>{formatPrice(qrAmount)}</strong>
               </div>
             </div>
 
             <div className="invoice-success__ticket-qr">
-              <div className="invoice-success__qr-placeholder">
-                {(order?.methodId === 6 || order?.MethodId === 6) ? (
+              {orderTickets.length > 0 ? (
+                <div className="invoice-success__checkin-list">
+                  <h3>Mã check-in</h3>
+                  <p>Xuất trình mã này tại rạp để nhân viên quét và check-in vé.</p>
+                  {orderTickets.map((ticket) => (
+                    <div key={ticket.ticketId || ticket.TicketId || ticket.qrCode} className="invoice-success__checkin-item">
+                      <span>{ticket.seatCode || ticket.SeatCode || ticket.seatId || ticket.SeatId}</span>
+                      <code>{ticket.qrCode || ticket.QrCode}</code>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="invoice-success__qr-placeholder">
+                  {methodId === 6 ? (
                   <div className="invoice-success__qr-container">
                     <img src={qrUrl} alt="QR Code" className="invoice-success__qr-img" />
                     <div className="invoice-success__bank-info">
@@ -158,10 +202,11 @@ export default function Invoice() {
                       <p><strong>Nội dung:</strong> Đặt vé CineMiu </p>
                     </div>
                   </div>
-                ) : (
-                  <span className="invoice-success__pay-method-name">{payMethod.toUpperCase()}</span>
-                )}
-              </div>
+                  ) : (
+                    <span className="invoice-success__pay-method-name">{payMethod.toUpperCase()}</span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

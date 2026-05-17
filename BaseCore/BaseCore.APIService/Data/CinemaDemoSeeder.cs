@@ -17,7 +17,14 @@ namespace BaseCore.APIService.Data
             {
                 if (db.Database.IsRelational())
                 {
-                    await db.Database.MigrateAsync();
+                    try
+                    {
+                        await db.Database.MigrateAsync();
+                    }
+                    catch (Exception ex) when (IsExistingSchemaMigrationError(ex))
+                    {
+                        Console.WriteLine($"[Seed] Existing cinema schema detected, continuing with demo data seed: {ex.GetBaseException().Message}");
+                    }
                 }
                 else
                 {
@@ -32,11 +39,22 @@ namespace BaseCore.APIService.Data
                 await SeedPromotions(db);
                 await SeedTicketPrices(db);
                 await SeedShowtimes(db);
+                await SeedBookings(db);
+                await SeedReviews(db);
+                await SeedNotifications(db);
+                await SeedSeatLocks(db);
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"[Seed] Skipped demo data seed: {ex.Message}");
             }
+        }
+
+        private static bool IsExistingSchemaMigrationError(Exception ex)
+        {
+            var message = ex.GetBaseException().Message;
+            return message.Contains("already an object named", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("already exists", StringComparison.OrdinalIgnoreCase);
         }
 
         private static async Task SeedLookups(MySqlDbContext db)
@@ -82,8 +100,11 @@ namespace BaseCore.APIService.Data
         private static async Task SeedUsers(MySqlDbContext db)
         {
             await EnsureUser(db, 1, "Demo Customer", "customer@basecore.local", "customer123", "0900000001");
+            await EnsureUser(db, 1, "Lan Nguyen", "lan.nguyen@basecore.local", "customer123", "0900000004");
+            await EnsureUser(db, 1, "Minh Tran", "minh.tran@basecore.local", "customer123", "0900000005");
             await EnsureUser(db, 4, "Administrator", "admin@basecore.local", "admin123", "0900000002");
             await EnsureUser(db, 3, "Cinema Manager", "manager@basecore.local", "manager123", "0900000003");
+            await EnsureUser(db, 2, "Ticket Staff", "staff@basecore.local", "staff123", "0900000006");
         }
 
         private static async Task SeedCinemas(MySqlDbContext db)
@@ -167,7 +188,7 @@ namespace BaseCore.APIService.Data
         private static async Task SeedPromotions(MySqlDbContext db)
         {
             await EnsurePromotion(db, "WELCOME10", "10 percent discount for demo bookings", "percent", 10, 50000, 50000);
-            await EnsurePromotion(db, "CINE50K", "50000 VND discount for orders from 200000 VND", "amount", 50000, 200000, null);
+            await EnsurePromotion(db, "CINE50K", "50000 VND discount for orders from 200000 VND", "fixed", 50000, 200000, null);
         }
 
         private static async Task SeedTicketPrices(MySqlDbContext db)
@@ -229,6 +250,322 @@ namespace BaseCore.APIService.Data
                 }
             }
 
+            await db.SaveChangesAsync();
+        }
+
+        private static async Task SeedBookings(MySqlDbContext db)
+        {
+            var customer = await db.CinemaUsers.FirstOrDefaultAsync(x => x.Email == "customer@basecore.local");
+            if (customer == null)
+            {
+                return;
+            }
+
+            var showtimes = await db.CinemaShowtimes
+                .OrderBy(x => x.StartTime)
+                .Take(6)
+                .ToListAsync();
+
+            if (showtimes.Count == 0)
+            {
+                return;
+            }
+
+            await EnsureBooking(
+                db,
+                "DEMO-BOOK-001",
+                customer.UserId,
+                showtimes[0],
+                "confirmed",
+                "success",
+                DateTime.UtcNow.AddDays(-5),
+                null,
+                new[] { 90000m, 110000m },
+                includeConcessions: true,
+                usedTickets: 1);
+
+            await EnsureBooking(
+                db,
+                "DEMO-BOOK-002",
+                customer.UserId,
+                showtimes[Math.Min(1, showtimes.Count - 1)],
+                "pending",
+                "pending",
+                DateTime.UtcNow.AddHours(-2),
+                null,
+                new[] { 85000m, 85000m, 105000m },
+                includeConcessions: false,
+                usedTickets: 0);
+
+            await EnsureBooking(
+                db,
+                "DEMO-BOOK-003",
+                customer.UserId,
+                showtimes[Math.Min(2, showtimes.Count - 1)],
+                "cancelled",
+                "refunded",
+                DateTime.UtcNow.AddDays(-3),
+                "Customer requested cancellation",
+                new[] { 120000m },
+                includeConcessions: true,
+                usedTickets: 0);
+        }
+
+        private static async Task SeedReviews(MySqlDbContext db)
+        {
+            var users = await db.CinemaUsers
+                .Where(x => x.RoleId == 1)
+                .OrderBy(x => x.UserId)
+                .Take(3)
+                .ToListAsync();
+            var movies = await db.CinemaMovies
+                .Where(x => x.Status == "NowShowing")
+                .OrderBy(x => x.MovieId)
+                .Take(3)
+                .ToListAsync();
+
+            if (users.Count == 0 || movies.Count == 0)
+            {
+                return;
+            }
+
+            var comments = new[]
+            {
+                "Great pacing and comfortable seats.",
+                "Good sound, easy booking flow.",
+                "The movie was fun, combo price was reasonable."
+            };
+
+            for (var index = 0; index < movies.Count; index++)
+            {
+                var user = users[Math.Min(index, users.Count - 1)];
+                var movie = movies[index];
+
+                if (await db.CinemaReviews.AnyAsync(x => x.MovieId == movie.MovieId && x.UserId == user.UserId))
+                {
+                    continue;
+                }
+
+                db.CinemaReviews.Add(new CinemaReview
+                {
+                    MovieId = movie.MovieId,
+                    UserId = user.UserId,
+                    Rating = (byte)Math.Max(4, 5 - index),
+                    Comment = comments[index],
+                    IsVisible = index != 2,
+                    CreatedAt = DateTime.UtcNow.AddDays(-index - 1)
+                });
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        private static async Task SeedNotifications(MySqlDbContext db)
+        {
+            var customer = await db.CinemaUsers.FirstOrDefaultAsync(x => x.Email == "customer@basecore.local");
+            var manager = await db.CinemaUsers.FirstOrDefaultAsync(x => x.Email == "manager@basecore.local");
+            var admin = await db.CinemaUsers.FirstOrDefaultAsync(x => x.Email == "admin@basecore.local");
+
+            if (customer != null)
+            {
+                await EnsureNotification(db, customer.UserId, "booking", "Booking confirmed", "Your demo booking has been confirmed.", "app", false);
+                await EnsureNotification(db, customer.UserId, "promotion", "WELCOME10 is ready", "Use WELCOME10 for your next booking.", "email", true);
+            }
+
+            if (manager != null)
+            {
+                await EnsureNotification(db, manager.UserId, "system", "Today showtimes synced", "Demo showtimes are available for cinema operations.", "app", false);
+            }
+
+            if (admin != null)
+            {
+                await EnsureNotification(db, admin.UserId, "system", "Admin demo data loaded", "Movies, cinemas, bookings, promotions and reports have demo data.", "app", false);
+            }
+        }
+
+        private static async Task SeedSeatLocks(MySqlDbContext db)
+        {
+            var user = await db.CinemaUsers.FirstOrDefaultAsync(x => x.Email == "lan.nguyen@basecore.local")
+                ?? await db.CinemaUsers.FirstOrDefaultAsync(x => x.Email == "customer@basecore.local");
+            var showtime = await db.CinemaShowtimes
+                .Where(x => x.StartTime >= DateTime.Today)
+                .OrderBy(x => x.StartTime)
+                .FirstOrDefaultAsync();
+
+            if (user == null || showtime == null)
+            {
+                return;
+            }
+
+            var seat = await db.CinemaSeats
+                .Where(x => x.HallId == showtime.HallId)
+                .OrderByDescending(x => x.RowLabel)
+                .ThenBy(x => x.ColNumber)
+                .FirstOrDefaultAsync();
+
+            if (seat == null || await db.CinemaSeatLocks.AnyAsync(x => x.ShowtimeId == showtime.ShowtimeId && x.SeatId == seat.SeatId))
+            {
+                return;
+            }
+
+            db.CinemaSeatLocks.Add(new CinemaSeatLock
+            {
+                ShowtimeId = showtime.ShowtimeId,
+                SeatId = seat.SeatId,
+                UserId = user.UserId,
+                SessionId = "DEMO-SESSION-001",
+                LockedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddMinutes(15)
+            });
+            await db.SaveChangesAsync();
+        }
+
+        private static async Task EnsureBooking(
+            MySqlDbContext db,
+            string bookingCode,
+            int userId,
+            CinemaShowtime showtime,
+            string status,
+            string? paymentStatus,
+            DateTime createdAt,
+            string? cancelReason,
+            IReadOnlyList<decimal> seatPrices,
+            bool includeConcessions,
+            int usedTickets)
+        {
+            if (await db.CinemaBookings.AnyAsync(x => x.BookingCode == bookingCode))
+            {
+                return;
+            }
+
+            var seats = await db.CinemaSeats
+                .Where(x => x.HallId == showtime.HallId && x.IsActive)
+                .OrderBy(x => x.RowLabel)
+                .ThenBy(x => x.ColNumber)
+                .Take(seatPrices.Count)
+                .ToListAsync();
+
+            if (seats.Count == 0)
+            {
+                return;
+            }
+
+            var item = includeConcessions
+                ? await db.CinemaConcessionItems
+                    .Where(x => x.IsAvailable)
+                    .OrderBy(x => x.ItemId)
+                    .FirstOrDefaultAsync()
+                : null;
+            var ticketTotal = seatPrices.Take(seats.Count).Sum();
+            var concessionTotal = item?.Price ?? 0;
+            var totalAmount = ticketTotal + concessionTotal;
+            var discountAmount = status == "confirmed" ? 10000m : 0m;
+            var finalAmount = Math.Max(0, totalAmount - discountAmount);
+            var isCancelled = status == "cancelled";
+            var isConfirmed = status == "confirmed" || status == "completed" || status == "paid";
+
+            var booking = new CinemaBooking
+            {
+                UserId = userId,
+                ShowtimeId = showtime.ShowtimeId,
+                BookingCode = bookingCode,
+                TotalAmount = totalAmount,
+                DiscountAmount = discountAmount,
+                FinalAmount = finalAmount,
+                Status = status,
+                BookingChannel = "web",
+                CreatedAt = createdAt,
+                ExpiresAt = status == "pending" ? DateTime.UtcNow.AddMinutes(20) : null,
+                ConfirmedAt = isConfirmed ? createdAt.AddMinutes(5) : null,
+                CancelledAt = isCancelled ? createdAt.AddHours(6) : null,
+                CancelReason = isCancelled ? cancelReason : null,
+                Notes = "Seeded demo booking"
+            };
+
+            db.CinemaBookings.Add(booking);
+            await db.SaveChangesAsync();
+
+            for (var index = 0; index < seats.Count; index++)
+            {
+                var seat = seats[index];
+                var isUsed = index < usedTickets;
+                db.CinemaTickets.Add(new CinemaTicket
+                {
+                    BookingId = booking.BookingId,
+                    SeatId = seat.SeatId,
+                    SeatTypeId = seat.SeatTypeId,
+                    Price = seatPrices[Math.Min(index, seatPrices.Count - 1)],
+                    QrCode = $"{bookingCode}-QR-{index + 1}",
+                    IsUsed = isUsed,
+                    UsedAt = isUsed ? DateTime.UtcNow.AddHours(-1) : null,
+                    CheckedBy = isUsed ? userId : null
+                });
+            }
+
+            if (item != null)
+            {
+                db.CinemaBookingConcessions.Add(new CinemaBookingConcession
+                {
+                    BookingId = booking.BookingId,
+                    ItemId = item.ItemId,
+                    Quantity = 1,
+                    UnitPrice = item.Price,
+                    Subtotal = item.Price
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(paymentStatus))
+            {
+                var methodId = await db.CinemaPaymentMethods
+                    .OrderBy(x => x.MethodId)
+                    .Select(x => x.MethodId)
+                    .FirstOrDefaultAsync();
+
+                if (methodId > 0)
+                {
+                    db.CinemaPayments.Add(new CinemaPayment
+                    {
+                        BookingId = booking.BookingId,
+                        MethodId = methodId,
+                        TransactionRef = $"{bookingCode}-TXN",
+                        Amount = finalAmount,
+                        Currency = "VND",
+                        Status = paymentStatus,
+                        GatewayResponse = "Seeded demo payment",
+                        PaidAt = paymentStatus == "pending" ? null : createdAt.AddMinutes(6),
+                        RefundAmount = paymentStatus == "refunded" ? finalAmount : null,
+                        RefundedAt = paymentStatus == "refunded" ? createdAt.AddHours(7) : null
+                    });
+                }
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        private static async Task EnsureNotification(
+            MySqlDbContext db,
+            int userId,
+            string type,
+            string title,
+            string message,
+            string sentVia,
+            bool isRead)
+        {
+            if (await db.CinemaNotifications.AnyAsync(x => x.UserId == userId && x.Title == title))
+            {
+                return;
+            }
+
+            db.CinemaNotifications.Add(new CinemaNotification
+            {
+                UserId = userId,
+                Type = type,
+                Title = title,
+                Message = message,
+                SentVia = sentVia,
+                IsRead = isRead,
+                CreatedAt = DateTime.UtcNow
+            });
             await db.SaveChangesAsync();
         }
 

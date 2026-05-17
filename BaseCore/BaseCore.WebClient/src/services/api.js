@@ -108,6 +108,7 @@ export const bookingAdminApi = {
     getByCode: (code) => api.get(`/bookings/code/${encodeURIComponent(code)}`),
     cancel: (id, data) => api.post(`/bookings/${id}/cancel`, data),
     checkIn: (id, data) => api.post(`/bookings/${id}/check-in`, data),
+    checkInTicket: (data) => api.post('/bookings/check-in', data),
 };
 
 export const concessionApi = {

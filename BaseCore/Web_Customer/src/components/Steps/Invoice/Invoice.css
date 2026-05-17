@@ -444,6 +444,49 @@
   font-size: 1.5rem;
 }
 
+.invoice-success__checkin-list {
+  width: 100%;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.invoice-success__checkin-list h3 {
+  text-align: center;
+  font-size: 1rem;
+}
+
+.invoice-success__checkin-list p {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.invoice-success__checkin-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem;
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border-light);
+  border-radius: var(--radius-md);
+}
+
+.invoice-success__checkin-item span {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.invoice-success__checkin-item code {
+  min-width: 0;
+  padding: 0.5rem;
+  background: #07070b;
+  color: #f2f2f7;
+  border-radius: var(--radius-sm);
+  word-break: break-all;
+  font-size: 0.78rem;
+}
+
 .invoice-success__qr-placeholder small {
   font-size: 0.7rem;
 }

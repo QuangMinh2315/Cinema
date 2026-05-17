@@ -25,6 +25,12 @@ const MainLayout = ({ children }) => {
         '/admin/movies': 'Quản lý phim',
         '/admin/cinemas': 'Chi nhánh rạp',
         '/admin/revenue': 'Thống kê doanh thu',
+        '/admin/bookings': 'Quản lý đặt vé',
+        '/admin/concessions': 'Bắp nước',
+        '/admin/promotions': 'Khuyến mãi',
+        '/admin/reviews': 'Đánh giá',
+        '/admin/notifications': 'Thông báo',
+        '/admin/system': 'Hệ thống',
         '/users': 'Người dùng',
     };
     const currentTitle = pageTitles[location.pathname] || 'Quản trị';
@@ -156,9 +162,45 @@ const MainLayout = ({ children }) => {
                                         </Link>
                                     </li>
                                     <li className="nav-item">
+                                        <Link to="/admin/bookings" className={`nav-link ${isActive('/admin/bookings')}`}>
+                                            <i className="nav-icon fas fa-ticket-alt"></i>
+                                            <p>Đặt vé</p>
+                                        </Link>
+                                    </li>
+                                    <li className="nav-item">
+                                        <Link to="/admin/concessions" className={`nav-link ${isActive('/admin/concessions')}`}>
+                                            <i className="nav-icon fas fa-utensils"></i>
+                                            <p>Bắp nước</p>
+                                        </Link>
+                                    </li>
+                                    <li className="nav-item">
+                                        <Link to="/admin/promotions" className={`nav-link ${isActive('/admin/promotions')}`}>
+                                            <i className="nav-icon fas fa-percent"></i>
+                                            <p>Khuyến mãi</p>
+                                        </Link>
+                                    </li>
+                                    <li className="nav-item">
+                                        <Link to="/admin/reviews" className={`nav-link ${isActive('/admin/reviews')}`}>
+                                            <i className="nav-icon fas fa-star"></i>
+                                            <p>Đánh giá</p>
+                                        </Link>
+                                    </li>
+                                    <li className="nav-item">
+                                        <Link to="/admin/notifications" className={`nav-link ${isActive('/admin/notifications')}`}>
+                                            <i className="nav-icon fas fa-bell"></i>
+                                            <p>Thông báo</p>
+                                        </Link>
+                                    </li>
+                                    <li className="nav-item">
                                         <Link to="/admin/revenue" className={`nav-link ${isActive('/admin/revenue')}`}>
                                             <i className="nav-icon fas fa-chart-pie"></i>
                                             <p>Thống kê</p>
+                                        </Link>
+                                    </li>
+                                    <li className="nav-item">
+                                        <Link to="/admin/system" className={`nav-link ${isActive('/admin/system')}`}>
+                                            <i className="nav-icon fas fa-cogs"></i>
+                                            <p>Hệ thống</p>
                                         </Link>
                                     </li>
                                 </>

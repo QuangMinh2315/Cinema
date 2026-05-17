@@ -17,9 +17,14 @@ namespace BaseCore.APIService.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] string? city)
+        public async Task<IActionResult> GetAll([FromQuery] string? city, [FromQuery] bool activeOnly = true)
         {
-            var query = _context.Cinemas.AsNoTracking().Where(x => x.IsActive);
+            var query = _context.Cinemas.AsNoTracking();
+            if (activeOnly)
+            {
+                query = query.Where(x => x.IsActive);
+            }
+
             if (!string.IsNullOrWhiteSpace(city))
             {
                 query = query.Where(x => x.City == city);
@@ -30,11 +35,19 @@ namespace BaseCore.APIService.Controllers
             {
                 id = x.CinemaId,
                 cinemaId = x.CinemaId,
+                chainId = x.ChainId,
                 name = x.CinemaName,
+                cinemaName = x.CinemaName,
                 address = x.Address,
                 city = x.City,
                 district = x.District,
-                imageUrl = x.ImageUrl
+                phone = x.Phone,
+                email = x.Email,
+                latitude = x.Latitude,
+                longitude = x.Longitude,
+                mapUrl = x.MapUrl,
+                imageUrl = x.ImageUrl,
+                isActive = x.IsActive
             });
 
             return Ok(response);

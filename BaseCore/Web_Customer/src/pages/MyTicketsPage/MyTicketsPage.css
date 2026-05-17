@@ -1,0 +1,338 @@
+.my-tickets-page {
+  min-height: 100vh;
+  padding-top: 90px;
+}
+
+.my-tickets-page__container {
+  padding-bottom: 3rem;
+}
+
+.my-tickets-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.my-tickets-page__header h1,
+.my-tickets-empty h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 0.4rem;
+}
+
+.my-tickets-page__header p,
+.my-tickets-empty p {
+  color: var(--text-muted);
+}
+
+.my-tickets-page__book-btn,
+.my-tickets-empty__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 1rem;
+  background: var(--primary);
+  color: #fff;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: var(--transition-fast);
+}
+
+.my-tickets-page__book-btn:hover,
+.my-tickets-empty__btn:hover {
+  background: var(--primary-light);
+  box-shadow: var(--shadow-glow);
+}
+
+.my-tickets-alert {
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  background: rgba(231, 76, 60, 0.12);
+  border: 1px solid rgba(231, 76, 60, 0.35);
+  color: #ffd0ca;
+  border-radius: var(--radius-md);
+}
+
+.my-tickets-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.my-tickets-skeleton {
+  min-height: 260px;
+  border-radius: var(--radius-lg);
+}
+
+.my-ticket-card,
+.my-tickets-empty {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.my-ticket-card {
+  overflow: hidden;
+}
+
+.my-ticket-card__main {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.my-ticket-card__poster {
+  width: 150px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+
+.my-ticket-card__poster--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.my-ticket-card__content {
+  min-width: 0;
+}
+
+.my-ticket-card__topline,
+.my-ticket-card__meta,
+.my-ticket-card__summary,
+.my-ticket-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.my-ticket-card__topline {
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+
+.my-ticket-card__code {
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.my-ticket-card__status,
+.my-ticket-qr__state {
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(52, 152, 219, 0.14);
+  color: #8fd0ff;
+}
+
+.my-ticket-card__status--confirmed,
+.my-ticket-card__status--paid,
+.my-ticket-card__status--completed,
+.my-ticket-qr__state--used {
+  background: rgba(46, 204, 113, 0.14);
+  color: #8ff0b5;
+}
+
+.my-ticket-card__status--cancelled {
+  background: rgba(160, 160, 184, 0.14);
+  color: var(--text-secondary);
+}
+
+.my-ticket-card__status--pending {
+  background: rgba(230, 126, 34, 0.16);
+  color: #ffc38d;
+}
+
+.my-ticket-card h2 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  margin-bottom: 0.55rem;
+}
+
+.my-ticket-card__meta {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.my-ticket-card__summary {
+  align-items: stretch;
+  margin-bottom: 0.75rem;
+}
+
+.my-ticket-card__summary > div {
+  min-width: 150px;
+  padding: 0.75rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.my-ticket-card__summary span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  margin-bottom: 0.2rem;
+}
+
+.my-ticket-card__summary strong {
+  font-size: 0.92rem;
+}
+
+.my-ticket-card__promo {
+  display: inline-flex;
+  padding: 5px 9px;
+  margin-bottom: 0.7rem;
+  background: rgba(46, 204, 113, 0.12);
+  color: #8ff0b5;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.my-ticket-card__concessions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.my-ticket-card__concessions span {
+  padding: 4px 8px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+}
+
+.my-ticket-card__tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.75rem;
+  padding: 0 1rem 1rem;
+}
+
+.my-ticket-qr {
+  padding: 0.85rem;
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border-light);
+  border-radius: var(--radius-md);
+}
+
+.my-ticket-qr > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.my-ticket-qr__seat {
+  font-weight: 800;
+}
+
+.my-ticket-qr code {
+  display: block;
+  padding: 0.55rem;
+  background: #07070b;
+  color: #f2f2f7;
+  border-radius: var(--radius-sm);
+  word-break: break-all;
+  font-size: 0.78rem;
+}
+
+.my-ticket-qr__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.my-ticket-qr button,
+.my-ticket-card__actions button {
+  padding: 0.48rem 0.75rem;
+  color: #fff;
+  background: var(--accent-blue);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.my-ticket-qr button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.my-ticket-card__actions {
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.my-ticket-card__actions button {
+  margin-top: 0;
+  background: transparent;
+  border: 1px solid rgba(231, 76, 60, 0.45);
+  color: #ffb2aa;
+}
+
+.my-ticket-card__actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.my-tickets-empty {
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.my-tickets-empty h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.my-tickets-empty__btn {
+  margin-top: 1rem;
+}
+
+@media (max-width: 760px) {
+  .my-tickets-page__header,
+  .my-ticket-card__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .my-ticket-card__main {
+    grid-template-columns: 96px 1fr;
+  }
+
+  .my-ticket-card__poster {
+    width: 96px;
+  }
+}
+
+@media (max-width: 520px) {
+  .my-ticket-card__main {
+    grid-template-columns: 1fr;
+  }
+
+  .my-ticket-card__poster {
+    width: 100%;
+    max-height: 260px;
+    aspect-ratio: 16 / 9;
+  }
+}

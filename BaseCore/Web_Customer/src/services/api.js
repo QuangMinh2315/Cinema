@@ -111,6 +111,7 @@ export const lookupApi = {
 export const promotionApi = {
   getAll: () => request('/promotions'),
   getVoucher: (code) => request(`/promotions/vouchers/${encodeURIComponent(code)}`),
+  validate: (data) => request('/promotions/validate', { method: 'POST', body: JSON.stringify(data) }),
 };
 
 // ===== Users =====

@@ -30,3 +30,8 @@ TestResults/
 coverage/
 *.coverage
 *.coveragexml
+
+# Local tool/cache
+.codex-run/
+*.lscache
+*.csproj.lscache
